@@ -5,7 +5,7 @@
     python tools/publicar.py                  # envia (com a chave SSH cadastrada)
 
 Usa o cliente sftp do OpenSSH (vem com o Windows 10+, Linux e macOS) e a chave
-SSH cadastrada no portal (veja o README). Os arquivos vão para
+SSH ~/.ssh/id_lobogames instalada em html.inf.ufrgs.br (veja o README). Os arquivos vão para
 public_html/superapp-lobogames/, publicado em https://www.inf.ufrgs.br/~rpribas/superapp-lobogames/;
 a pasta própria evita sobrescrever a página pessoal que já existe em
 public_html/. Arquivos antigos no servidor não são apagados.
@@ -37,7 +37,10 @@ def cliente_sftp() -> str:
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("--host", default="portal.inf.ufrgs.br")
+    p.add_argument("--host", default="html.inf.ufrgs.br",
+                   help="servidor das páginas web do INF (padrão: html.inf.ufrgs.br)")
+    p.add_argument("--chave", default=str(Path.home() / ".ssh" / "id_lobogames"),
+                   help="chave SSH (padrão: ~/.ssh/id_lobogames, se existir)")
     p.add_argument("--usuario", default="rpribas")
     p.add_argument("--destino", default="public_html/superapp-lobogames",
                    help="pasta remota, relativa à home do usuário (padrão: public_html/superapp-lobogames)")
@@ -50,15 +53,20 @@ def main():
     if not destino:
         sys.exit("--destino vazio: o hub precisa de uma pasta própria")
 
-    comandos = [f"-mkdir {aspas(destino)}"]
+    # O guia do INF exige leitura global nos arquivos e execução nas pastas
+    # (https://www.inf.ufrgs.br/admrede/paginas-web/informacoes/); só os
+    # arquivos do hub são tocados.
+    comandos = [f"-mkdir {aspas(destino)}", f"chmod 755 {aspas(destino)}"]
     arquivos = 0
     for item in sorted(DIST.rglob("*")):
         rel = item.relative_to(DIST).as_posix()
         remoto = f"{destino}/{rel}"
         if item.is_dir():
             comandos.append(f"-mkdir {aspas(remoto)}")
+            comandos.append(f"chmod 755 {aspas(remoto)}")
         else:
             comandos.append(f"put {aspas(item.as_posix())} {aspas(remoto)}")
+            comandos.append(f"chmod 644 {aspas(remoto)}")
             arquivos += 1
 
     if args.simular:
@@ -72,7 +80,9 @@ def main():
     print(f"Enviando {arquivos} arquivos para {args.usuario}@{args.host}:{destino}/")
     try:
         # BatchMode=no antes de -b: se a chave pedir frase-senha, o sftp ainda pode perguntar
-        r = subprocess.run([cliente_sftp(), "-oBatchMode=no", "-b", lote, f"{args.usuario}@{args.host}"])
+        chave = ["-i", args.chave] if Path(args.chave).exists() else []
+        r = subprocess.run([cliente_sftp(), "-oBatchMode=no", *chave, "-b", lote,
+                            f"{args.usuario}@{args.host}"])
     finally:
         Path(lote).unlink(missing_ok=True)
     sys.exit(r.returncode)

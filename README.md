@@ -68,21 +68,31 @@ python tools/publicar.py             # envia
 ```
 
 O hub vai para `public_html/superapp-lobogames/` da conta `rpribas` em
-`portal.inf.ufrgs.br`, publicado em
+**`html.inf.ufrgs.br`**, o servidor que o site lê, publicado em
 <https://www.inf.ufrgs.br/~rpribas/superapp-lobogames/> (`--destino`,
-`--usuario` e `--host` mudam isso).
+`--usuario`, `--host` e `--chave` mudam isso). Guia do INF:
+<https://www.inf.ufrgs.br/admrede/paginas-web/informacoes/>.
 
-O portal só aceita entrada por chave SSH, uma por conta, cadastrada uma única
-vez com a senha do INF (guia na intranet: Setor de TI → Guia de Acesso ao
-Servidor Portal):
+> **Atenção:** `portal.inf.ufrgs.br` é outro servidor. O que for enviado para
+> lá **não aparece no site**.
 
-```powershell
-type $env:USERPROFILE\.ssh\id_lobogames.pub | ssh rpribas@portal.inf.ufrgs.br cadastrar-chave
+O envio usa a chave SSH `~/.ssh/id_lobogames`, que fica só no computador de quem
+publica (nunca no repositório). Para outra pessoa publicar, gere uma chave para
+ela e acrescente a parte pública (`.pub`) ao `~/.ssh/authorized_keys` da conta
+em `html.inf.ufrgs.br`, sem apagar as chaves que já estiverem lá. A primeira
+conexão é com a senha do INF:
+
+```
+sftp rpribas@html.inf.ufrgs.br
+sftp> ls -la .ssh          # se já houver authorized_keys, não sobrescreva
+sftp> put C:/Users/<voce>/.ssh/id_lobogames.pub .ssh/authorized_keys
+sftp> chmod 600 .ssh/authorized_keys
 ```
 
-A chave privada fica só no computador de quem publica (nunca no repositório).
-Para outra pessoa publicar, a chave precisa ser compartilhada com ela por um
-meio seguro, ou trocada pelo suporte do INF.
+O `publicar.py` aplica as permissões que o guia exige (`755` nas pastas e
+`644` nos arquivos), só nos arquivos do hub. Endereços pedidos antes de existir
+podem continuar dando 404 por alguns minutos, por causa de um cache do servidor;
+para conferir na hora, acrescente `?v=1` ao endereço.
 
 ### Incluir um projeto novo
 
