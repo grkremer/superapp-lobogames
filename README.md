@@ -195,7 +195,7 @@ python -m http.server 8000      # na raiz do repositório
 
 | Projeto | Autoria | Semestre | Tipo |
 |---------|---------|----------|------|
-| [Visualizador — 21 Jogos no Mesmo Tabuleiro](https://github.com/VPiacini/Visualizador_21) | VPiacini | 2026/2 | Flask |
+| [Rastros](https://github.com/VPiacini/Visualizador_21) | VPiacini | 2026/2 | Flask |
 | [21 Jogos — Visualizador de partidas (vol. 2)](https://github.com/Goldenkiuren/visualizador-21-jogos-logicos) | Augusto Mattei Grohmann | 2026/2 | estático |
 | [Tabuleiro Manual](https://github.com/gcsimon/tabuleiro-manual) | Giovani Simon | 2026/2 | estático |
 

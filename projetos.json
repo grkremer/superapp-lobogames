@@ -2,7 +2,7 @@
   "projetos": [
     {
       "slug": "visualizador-21-8x8",
-      "titulo": "Visualizador — 21 Jogos no Mesmo Tabuleiro",
+      "titulo": "Rastros",
       "descricao": "Acompanhe, lance a lance e com animação, as partidas comentadas dos 21 jogos do livro, todos no tabuleiro 8×8. Rastros, Amazonas, Konane e Gomoku também podem ser jogados por duas pessoas no mesmo navegador.",
       "autores": ["VPiacini"],
       "semestre": "2026/2",
