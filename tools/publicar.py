@@ -2,14 +2,17 @@
 
     python tools/construir.py                 # monta dist/ primeiro
     python tools/publicar.py --simular        # mostra o que seria enviado
-    python tools/publicar.py                  # envia (pede a senha do usuário)
+    python tools/publicar.py                  # envia (com a chave SSH cadastrada)
 
-Usa o cliente sftp do OpenSSH (vem com o Windows 10+, Linux e macOS). Os
-arquivos vão para <destino>/ a partir da pasta em que o SFTP entra (a raiz do
-usuário); o hub fica numa pasta própria para não sobrescrever a página pessoal
-que já existe lá. Arquivos antigos no servidor não são apagados.
+Usa o cliente sftp do OpenSSH (vem com o Windows 10+, Linux e macOS) e a chave
+SSH cadastrada no portal (veja o README). Os arquivos vão para
+public_html/superapp-lobogames/, publicado em https://www.inf.ufrgs.br/~rpribas/superapp-lobogames/;
+a pasta própria evita sobrescrever a página pessoal que já existe em
+public_html/. Arquivos antigos no servidor não são apagados.
 """
 import argparse
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -23,12 +26,21 @@ def aspas(s: str) -> str:
     return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+def cliente_sftp() -> str:
+    # No Windows, o sftp do sistema usa o ssh-agent do Windows (onde fica a
+    # chave); o do Git Bash, que pode vir antes no PATH, não o enxerga.
+    sistema = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "OpenSSH" / "sftp.exe"
+    if os.name == "nt" and sistema.exists():
+        return str(sistema)
+    return shutil.which("sftp") or "sftp"
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--host", default="portal.inf.ufrgs.br")
     p.add_argument("--usuario", default="rpribas")
-    p.add_argument("--destino", default="lobogames",
-                   help="pasta remota, relativa à raiz do usuário (padrão: lobogames)")
+    p.add_argument("--destino", default="public_html/superapp-lobogames",
+                   help="pasta remota, relativa à home do usuário (padrão: public_html/superapp-lobogames)")
     p.add_argument("--simular", action="store_true", help="só mostra os comandos")
     args = p.parse_args()
 
@@ -59,8 +71,8 @@ def main():
         lote = f.name
     print(f"Enviando {arquivos} arquivos para {args.usuario}@{args.host}:{destino}/")
     try:
-        # BatchMode=no antes de -b: deixa o sftp pedir a senha mesmo em modo lote
-        r = subprocess.run(["sftp", "-oBatchMode=no", "-b", lote, f"{args.usuario}@{args.host}"])
+        # BatchMode=no antes de -b: se a chave pedir frase-senha, o sftp ainda pode perguntar
+        r = subprocess.run([cliente_sftp(), "-oBatchMode=no", "-b", lote, f"{args.usuario}@{args.host}"])
     finally:
         Path(lote).unlink(missing_ok=True)
     sys.exit(r.returncode)

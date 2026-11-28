@@ -47,7 +47,7 @@ superapp-lobogames/
 Publicado, o hub fica assim no servidor:
 
 ```
-lobogames/
+public_html/superapp-lobogames/
 ├── index.php, projetos.json, assets/
 └── projetos/<slug>/          cada projeto, aberto pelo cartão do hub
 ```
@@ -64,11 +64,25 @@ Windows 10+, Linux e macOS). Nada precisa ser instalado no servidor além de PHP
 ```bash
 python tools/construir.py            # monta dist/
 python tools/publicar.py --simular   # confere a lista de arquivos
-python tools/publicar.py             # envia (pede a senha de rpribas)
+python tools/publicar.py             # envia
 ```
 
-Por padrão o hub vai para a pasta `lobogames/` na raiz do usuário `rpribas`
-em `portal.inf.ufrgs.br` (`--destino`, `--usuario` e `--host` mudam isso).
+O hub vai para `public_html/superapp-lobogames/` da conta `rpribas` em
+`portal.inf.ufrgs.br`, publicado em
+<https://www.inf.ufrgs.br/~rpribas/superapp-lobogames/> (`--destino`,
+`--usuario` e `--host` mudam isso).
+
+O portal só aceita entrada por chave SSH, uma por conta, cadastrada uma única
+vez com a senha do INF (guia na intranet: Setor de TI → Guia de Acesso ao
+Servidor Portal):
+
+```powershell
+type $env:USERPROFILE\.ssh\id_lobogames.pub | ssh rpribas@portal.inf.ufrgs.br cadastrar-chave
+```
+
+A chave privada fica só no computador de quem publica (nunca no repositório).
+Para outra pessoa publicar, a chave precisa ser compartilhada com ela por um
+meio seguro, ou trocada pelo suporte do INF.
 
 ### Incluir um projeto novo
 
