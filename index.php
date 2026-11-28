@@ -119,10 +119,12 @@ $total = array_sum(array_map('count', $porSemestre));
   .card:nth-child(3n+2) { border-top-color: var(--orange); }
   .card:nth-child(3n+3) { border-top-color: var(--cyan); }
   .card:hover { transform: translateY(-2px); }
-  .card h3 { margin: 0 0 6px; font-size: 1.15rem; line-height: 1.3; }
+  .card .topo { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
+  .card .logo { width: 56px; height: 56px; flex: none; border-radius: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+  .card h3 { margin: 0 0 2px; font-size: 1.15rem; line-height: 1.3; }
   .card h3 a { color: var(--ink); text-decoration: none; }
   .card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
-  .card .autores { margin: 0 0 10px; font-size: .9rem; color: var(--muted); }
+  .card .autores { margin: 0; font-size: .9rem; color: var(--muted); }
   .card .desc { margin: 0 0 14px; font-size: .95rem; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
   .tags li {
@@ -179,10 +181,18 @@ $total = array_sum(array_map('count', $porSemestre));
     <div class="grid">
     <?php foreach ($lista as $p): ?>
       <article class="card">
-        <h3><a href="projetos/<?= e(rawurlencode(basename((string) $p['slug']))) ?>/"><?= e((string) $p['titulo']) ?></a></h3>
-        <?php if (!empty($p['autores'])): ?>
-          <p class="autores">por <?= e(implode(', ', (array) $p['autores'])) ?></p>
-        <?php endif; ?>
+        <div class="topo">
+          <?php $logo = (string) ($p['logo'] ?? ''); ?>
+          <?php if ($logo !== '' && is_file(__DIR__ . '/' . $logo)): ?>
+            <img class="logo" src="<?= e($logo) ?>" alt="" width="56" height="56">
+          <?php endif; ?>
+          <div>
+            <h3><a href="projetos/<?= e(rawurlencode(basename((string) $p['slug']))) ?>/"><?= e((string) $p['titulo']) ?></a></h3>
+            <?php if (!empty($p['autores'])): ?>
+              <p class="autores">por <?= e(implode(', ', (array) $p['autores'])) ?></p>
+            <?php endif; ?>
+          </div>
+        </div>
         <?php if (!empty($p['descricao'])): ?>
           <p class="desc"><?= e((string) $p['descricao']) ?></p>
         <?php endif; ?>

@@ -4,48 +4,85 @@
       "slug": "visualizador-21-8x8",
       "titulo": "Rastros",
       "descricao": "Acompanhe, lance a lance e com animação, as partidas comentadas dos 21 jogos do livro, todos no tabuleiro 8×8. Rastros, Amazonas, Konane e Gomoku também podem ser jogados por duas pessoas no mesmo navegador.",
-      "autores": ["VPiacini"],
+      "autores": [
+        "Vinícius Piacini"
+      ],
       "semestre": "2026/2",
-      "tags": ["visualizador", "tabuleiro 8×8", "2 jogadores"],
+      "tags": [
+        "visualizador",
+        "tabuleiro 8×8",
+        "2 jogadores"
+      ],
+      "logo": "assets/projetos/visualizador-21-8x8.svg",
       "repositorio": "https://github.com/VPiacini/Visualizador_21",
       "commit": "2153a5a2d3c3e2579feff51ca32e4743005b04b3",
-      "nao_publicar": ["tests", "requirements.txt"],
+      "nao_publicar": [
+        "tests",
+        "requirements.txt"
+      ],
       "tipo": "flask",
       "flask": {
         "app": "app:app",
-        "ignorar_requisitos": ["gunicorn"],
+        "ignorar_requisitos": [
+          "gunicorn"
+        ],
         "rotas_estaticas": [
           "/api/games",
           "/api/games/{id}",
           "/api/games/{id}/exemplo.json"
         ],
         "valores": {
-          "id": { "rota": "/api/games", "campo": "id" }
+          "id": {
+            "rota": "/api/games",
+            "campo": "id"
+          }
         }
       }
     },
     {
       "slug": "visualizador-21-alquerque",
-      "titulo": "21 Jogos — Visualizador de partidas (vol. 2)",
+      "titulo": "21 Jogos — Visualizador de partidas",
       "descricao": "Visualizador e tabuleiro jogável dos 21 jogos de “Divirta-se com 21 Jogos Lógicos no Mesmo Tabuleiro” (vol. 2), todos no tabuleiro do Alquerque. Cole uma partida e veja cada lance, ou jogue com o mouse e o registro se escreve sozinho.",
-      "autores": ["Augusto Mattei Grohmann"],
+      "autores": [
+        "Augusto Mattei Grohmann"
+      ],
       "semestre": "2026/2",
-      "tags": ["visualizador", "Alquerque", "2 jogadores"],
+      "tags": [
+        "visualizador",
+        "Alquerque",
+        "2 jogadores"
+      ],
+      "logo": "assets/projetos/visualizador-21-alquerque.svg",
       "repositorio": "https://github.com/Goldenkiuren/visualizador-21-jogos-logicos",
       "commit": "9de76d7a60a121f3dcfb182883b0e034a9c02e80",
-      "nao_publicar": ["tests", "tools", "package.json", ".gitattributes"],
+      "nao_publicar": [
+        "tests",
+        "tools",
+        "package.json",
+        ".gitattributes"
+      ],
       "tipo": "estatico"
     },
     {
       "slug": "tabuleiro-manual",
       "titulo": "Tabuleiro Manual",
       "descricao": "Um tabuleiro digital sem regras, como um tabuleiro físico com as peças na mão: 35 tabuleiros diferentes, peças arrastáveis e capturas. Serve para montar posições, demonstrar situações em aula ou só brincar.",
-      "autores": ["Giovani Simon"],
+      "autores": [
+        "Giovani Simon"
+      ],
       "semestre": "2026/2",
-      "tags": ["tabuleiro livre", "35 tabuleiros", "celular"],
+      "tags": [
+        "tabuleiro livre",
+        "35 tabuleiros",
+        "celular"
+      ],
+      "logo": "assets/projetos/tabuleiro-manual.svg",
       "repositorio": "https://github.com/gcsimon/tabuleiro-manual",
       "commit": "3f30099e9f160ef0a240360ec0dc8bd97d7c9424",
-      "nao_publicar": ["serve.py", "tabuleiros Giovani Ext.pptx"],
+      "nao_publicar": [
+        "serve.py",
+        "tabuleiros Giovani Ext.pptx"
+      ],
       "tipo": "estatico"
     }
   ]

@@ -27,6 +27,7 @@ superapp-lobogames/
 ├── projetos.json             catálogo: título, autores, semestre, repositório,
 │                             commit publicado e como construir cada projeto
 ├── assets/                   logo e favicon do hub
+│   ├── projetos/             ícone de cada projeto, mostrado no cartão
 │   └── logo-original.png     arte original em alta resolução (não é publicada)
 ├── projetos/                 cópia de cada repositório, no commit anotado
 │   ├── visualizador-21-8x8/
@@ -106,6 +107,7 @@ para conferir na hora, acrescente `?v=1` ao endereço.
      "autores": ["Nome Sobrenome"],
      "semestre": "2027/1",
      "tags": ["jogo", "2 jogadores"],
+     "logo": "assets/projetos/nome-curto-do-projeto.svg",
      "repositorio": "https://github.com/usuario/repositorio",
      "tipo": "estatico",
      "nao_publicar": ["tests"]
@@ -124,6 +126,7 @@ Campos:
 |-------|----------|
 | `slug` | nome da pasta em `projetos/` e no endereço do projeto |
 | `titulo`, `descricao`, `autores`, `semestre`, `tags` | o que aparece no cartão do hub |
+| `logo` | ícone do cartão (ex.: `assets/projetos/<slug>.svg`, quadrado; opcional) |
 | `repositorio` | repositório original (o cartão leva a ele em "Código-fonte") |
 | `commit` | versão publicada; preenchido por `importar.py` |
 | `tipo` | `estatico` (HTML/CSS/JS) ou `flask` |
@@ -195,8 +198,8 @@ python -m http.server 8000      # na raiz do repositório
 
 | Projeto | Autoria | Semestre | Tipo |
 |---------|---------|----------|------|
-| [Rastros](https://github.com/VPiacini/Visualizador_21) | VPiacini | 2026/2 | Flask |
-| [21 Jogos — Visualizador de partidas (vol. 2)](https://github.com/Goldenkiuren/visualizador-21-jogos-logicos) | Augusto Mattei Grohmann | 2026/2 | estático |
+| [Rastros](https://github.com/VPiacini/Visualizador_21) | Vinícius Piacini | 2026/2 | Flask |
+| [21 Jogos — Visualizador de partidas](https://github.com/Goldenkiuren/visualizador-21-jogos-logicos) | Augusto Mattei Grohmann | 2026/2 | estático |
 | [Tabuleiro Manual](https://github.com/gcsimon/tabuleiro-manual) | Giovani Simon | 2026/2 | estático |
 
 ## Créditos
