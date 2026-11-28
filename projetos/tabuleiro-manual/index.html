@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabuleiro Manual</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="wrapper">
+
+    <div class="board-area">
+      <div class="bucket-col" id="buckets-bat" aria-label="Buckets do Batman"></div>
+      <div id="board-container" class="board-container"></div>
+      <div class="bucket-col" id="buckets-spider" aria-label="Buckets do Homem-Aranha"></div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item bat">
+        <span class="legend-dot bat" id="legend-icon-bat"></span>
+        <span class="legend-text">Batman <b id="count-bat">0</b></span>
+      </div>
+      <div class="legend-item spider">
+        <span class="legend-dot spider" id="legend-icon-spider"></span>
+        <span class="legend-text">Homem-Aranha <b id="count-spider">0</b></span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-secondary" id="btn-undo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 14 4 9 9 4"></polyline>
+          <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+        </svg>
+        Desfazer
+      </button>
+      <button class="btn-primary" id="btn-clear">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+        </svg>
+        Limpar tabuleiro
+      </button>
+      <button class="btn-secondary" id="btn-new">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        Novo jogo
+      </button>
+    </div>
+
+    <p class="hint">
+      <strong>Arraste</strong> do bucket para um ponto vazio &nbsp;·&nbsp; <strong>Arraste</strong> no tabuleiro para mover &nbsp;·&nbsp; <strong>Solte num bucket</strong> para devolver ou capturar
+    </p>
+
+    <footer class="board-footer">
+      <p>Tabuleiro livre — arraste as peças e monte o que quiser</p>
+    </footer>
+
+  </div>
+
+  <dialog id="setup" class="setup">
+    <!-- The introduction shows here, not over the board while playing. -->
+    <header class="setup-intro">
+      <span class="kicker">Modo livre</span>
+      <h1 class="main-title">Tabuleiro <span class="highlight">Manual</span></h1>
+      <p class="subtitle">Sem regras, sem turnos, sem vencedor. Arraste as peças dos buckets e monte a posição que quiser.</p>
+    </header>
+    <form method="dialog" id="setup-form">
+      <h2 class="setup-title">Novo jogo</h2>
+      <fieldset class="setup-boards">
+        <legend>Tabuleiro</legend>
+        <div class="board-choices" id="board-choices"></div>
+      </fieldset>
+      <div class="player-setups" id="player-setups"></div>
+      <div class="setup-actions">
+        <button type="button" class="btn-secondary" id="setup-cancel">Cancelar</button>
+        <button type="submit" class="btn-primary">Começar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

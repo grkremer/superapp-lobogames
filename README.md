@@ -1,0 +1,185 @@
+# Lobogames — hub de projetos
+
+Hub dos jogos e apps digitais criados por estudantes de graduação da UFRGS no
+projeto de extensão **Lobogames** (Instituto de Informática, coordenação do
+Prof. Renato Perez Ribas). Todo semestre entram projetos novos; este
+repositório mantém todos eles no ar, publicados na página institucional do INF.
+
+## Como funciona
+
+- Cada projeto continua tendo o seu próprio repositório no GitHub, de quem o
+  criou. O hub guarda uma **cópia fiel** dele em `projetos/<slug>/`, fixada no
+  commit anotado em `projetos.json`. Assim o projeto segue no ar mesmo que o
+  repositório original mude, fique privado ou seja apagado, e sempre se sabe
+  exatamente qual versão está publicada.
+- O código dos estudantes **não é editado** aqui. Correções vão para o
+  repositório original e são trazidas com `tools/importar.py`.
+- A página institucional serve arquivos estáticos e PHP, mas não roda um
+  servidor Python. Projetos HTML/CSS/JS vão como estão. Projetos em **Flask**
+  passam a rodar **no navegador**, com [Pyodide](https://pyodide.org) (Python
+  compilado para WebAssembly). Veja [Projetos em Python](#projetos-em-python-flask).
+
+## Estrutura
+
+```
+superapp-lobogames/
+├── index.php                 página do hub: lista os projetos de projetos.json
+├── projetos.json             catálogo: título, autores, semestre, repositório,
+│                             commit publicado e como construir cada projeto
+├── assets/                   logo e favicon do hub
+│   └── logo-original.png     arte original em alta resolução (não é publicada)
+├── projetos/                 cópia de cada repositório, no commit anotado
+│   ├── visualizador-21-8x8/
+│   ├── visualizador-21-alquerque/
+│   └── tabuleiro-manual/
+├── tools/
+│   ├── importar.py           traz/atualiza projetos do GitHub para projetos/
+│   ├── construir.py          monta dist/, a pasta publicada
+│   ├── publicar.py           envia dist/ ao servidor do INF por SFTP
+│   └── flask_pyodide/        adaptador que roda apps Flask no navegador
+│       ├── prerender.py      gera a página e as rotas GET fixas (no build)
+│       ├── runtime.py        atende as requisições dentro do Pyodide
+│       └── flask-shim.js     intercepta o fetch do app e chama o Python
+├── dist/                     (gerado, fora do git) o que vai para o servidor
+└── .cache/                   (gerado, fora do git) venvs e arquivos temporários
+```
+
+Publicado, o hub fica assim no servidor:
+
+```
+lobogames/
+├── index.php, projetos.json, assets/
+└── projetos/<slug>/          cada projeto, aberto pelo cartão do hub
+```
+
+## Requisitos
+
+Python 3.10 ou mais novo, git e o cliente `sftp` do OpenSSH (já vem no
+Windows 10+, Linux e macOS). Nada precisa ser instalado no servidor além de PHP.
+
+## Tarefas comuns
+
+### Publicar o que está no repositório
+
+```bash
+python tools/construir.py            # monta dist/
+python tools/publicar.py --simular   # confere a lista de arquivos
+python tools/publicar.py             # envia (pede a senha de rpribas)
+```
+
+Por padrão o hub vai para a pasta `lobogames/` na raiz do usuário `rpribas`
+em `portal.inf.ufrgs.br` (`--destino`, `--usuario` e `--host` mudam isso).
+
+### Incluir um projeto novo
+
+1. Acrescente uma entrada em `projetos.json`, sem `commit`:
+
+   ```json
+   {
+     "slug": "nome-curto-do-projeto",
+     "titulo": "Nome que aparece no hub",
+     "descricao": "Uma ou duas frases sobre o projeto.",
+     "autores": ["Nome Sobrenome"],
+     "semestre": "2027/1",
+     "tags": ["jogo", "2 jogadores"],
+     "repositorio": "https://github.com/usuario/repositorio",
+     "tipo": "estatico",
+     "nao_publicar": ["tests"]
+   }
+   ```
+
+2. `python tools/importar.py nome-curto-do-projeto` — baixa o código e anota o
+   commit.
+3. Teste: `python tools/construir.py` e sirva `dist/` localmente (veja
+   [Testar localmente](#testar-localmente)).
+4. Faça commit e publique.
+
+Campos:
+
+| Campo | Para quê |
+|-------|----------|
+| `slug` | nome da pasta em `projetos/` e no endereço do projeto |
+| `titulo`, `descricao`, `autores`, `semestre`, `tags` | o que aparece no cartão do hub |
+| `repositorio` | repositório original (o cartão leva a ele em "Código-fonte") |
+| `commit` | versão publicada; preenchido por `importar.py` |
+| `tipo` | `estatico` (HTML/CSS/JS) ou `flask` |
+| `nao_publicar` | arquivos/pastas do repositório que não vão para o servidor (testes, ferramentas, slides...) |
+| `flask` | só para `tipo: flask`, veja abaixo |
+
+### Atualizar um projeto
+
+```bash
+python tools/importar.py --atualizar nome-do-projeto   # último commit do branch padrão
+python tools/importar.py                               # refaz todos no commit anotado
+```
+
+`git diff projetos/` mostra o que mudou antes de publicar.
+
+## Projetos em Python (Flask)
+
+No build, `construir.py`:
+
+1. cria um venv em `.cache/` com o `requirements.txt` do projeto (menos o que
+   estiver em `ignorar_requisitos`, como o `gunicorn`);
+2. pré-renderiza a página inicial e as rotas GET de `rotas_estaticas` com o
+   próprio Flask — elas abrem na hora, sem carregar Python;
+3. empacota o código em `lobohub/app.zip` e baixa as wheels puras (Flask,
+   Werkzeug, Jinja...) para `lobohub/wheels/`.
+
+No navegador, `flask-shim.js` intercepta as chamadas do app às suas rotas
+(`/api/...`). Se a resposta foi pré-renderizada, usa o arquivo. Senão, carrega o
+Pyodide (só na primeira vez, alguns segundos) e passa a requisição ao app Flask
+original pelo `test_client` do Flask. O código do projeto não muda.
+
+```json
+"tipo": "flask",
+"flask": {
+  "app": "app:app",
+  "ignorar_requisitos": ["gunicorn"],
+  "rotas_estaticas": ["/api/games", "/api/games/{id}"],
+  "valores": { "id": { "rota": "/api/games", "campo": "id" } }
+}
+```
+
+`{id}` é preenchido com o campo `id` de cada item que `GET /api/games` devolve.
+
+**Funciona** em apps cujo estado vive no navegador ou em arquivos do próprio
+repositório, com dependências em Python puro ou disponíveis no Pyodide (NumPy,
+Pandas e muitas outras).
+
+**Precisa de adaptação** (converse com quem fez o projeto) se o app depende de
+um banco de dados ou de estado guardado no servidor entre requisições (cada
+visitante tem o seu próprio "servidor"), de sockets, threads, tarefas em
+segundo plano ou de pacotes com código nativo fora do Pyodide.
+
+O Pyodide é carregado do CDN jsDelivr, numa versão fixa (`PYODIDE_VERSAO` em
+`tools/construir.py`).
+
+## Testar localmente
+
+`index.php` precisa de PHP (`php -S localhost:8000 -t dist`). Os projetos
+funcionam com qualquer servidor estático, desde que a pasta do projeto **não**
+seja a raiz do servidor (o shim dos projetos Flask considera rota do app tudo
+o que estiver fora da pasta do projeto). Por exemplo:
+
+```bash
+python -m http.server 8000      # na raiz do repositório
+# abra http://localhost:8000/dist/projetos/visualizador-21-8x8/
+```
+
+## Projetos
+
+| Projeto | Autoria | Semestre | Tipo |
+|---------|---------|----------|------|
+| [Visualizador — 21 Jogos no Mesmo Tabuleiro](https://github.com/VPiacini/Visualizador_21) | VPiacini | 2026/2 | Flask |
+| [21 Jogos — Visualizador de partidas (vol. 2)](https://github.com/Goldenkiuren/visualizador-21-jogos-logicos) | Augusto Mattei Grohmann | 2026/2 | estático |
+| [Tabuleiro Manual](https://github.com/gcsimon/tabuleiro-manual) | Giovani Simon | 2026/2 | estático |
+
+## Créditos
+
+- **Lobogames**: projeto de extensão do Instituto de Informática da UFRGS,
+  coordenado pelo Prof. Renato Perez Ribas.
+- **Hub** (este repositório): desenvolvido por Gustavo Kremer, doutorando no
+  INF/UFRGS.
+- **Projetos**: cada um é de autoria dos estudantes indicados acima e no
+  próprio repositório, e segue a licença definida por eles.

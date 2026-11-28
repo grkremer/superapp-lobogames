@@ -1,0 +1,9 @@
+# gerados por tools/construir.py
+dist/
+.cache/
+
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db

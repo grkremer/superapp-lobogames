@@ -1,0 +1,226 @@
+"""Monta dist/, a pasta que vai para o servidor do INF.
+
+    python tools/construir.py
+
+dist/
+  index.php, assets/, projetos.json     o hub
+  projetos/<slug>/                      cada projeto, pronto para servir
+
+Projetos "estatico" (HTML/CSS/JS) são copiados como estão, menos o que estiver
+em "nao_publicar". Projetos "flask" passam a rodar no navegador:
+  - um venv em .cache/ com os requisitos do projeto pré-renderiza a página e as
+    rotas GET listadas em "rotas_estaticas" (tools/flask_pyodide/prerender.py);
+  - o código Python vai em lobohub/app.zip, e os pacotes puros (Flask, Werkzeug,
+    Jinja...) em lobohub/wheels/, para o Pyodide carregar;
+  - lobohub/flask-shim.js responde às chamadas do app no navegador.
+Nenhum arquivo do projeto é alterado.
+"""
+import fnmatch
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import urllib.request
+import zipfile
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+DIST = RAIZ / "dist"
+CACHE = RAIZ / ".cache"
+FLASK_PYODIDE = RAIZ / "tools" / "flask_pyodide"
+
+PYODIDE_VERSAO = "314.0.7"  # Python 3.14
+PYODIDE_URL = f"https://cdn.jsdelivr.net/pyodide/v{PYODIDE_VERSAO}/full/"
+PYTHON_PYODIDE = "3.14"
+
+HUB = ["index.php", "projetos.json", "assets"]
+NUNCA_PUBLICAR = [".git", ".gitignore", ".gitattributes", "__pycache__", "*.pyc", ".venv", "venv", ".DS_Store"]
+ASSETS_FORA = ["logo-original.png"]
+
+
+def ignorado(rel: str, padroes) -> bool:
+    """rel é o caminho relativo com '/', padroes valem para o caminho ou qualquer parte."""
+    partes = rel.split("/")
+    for p in padroes:
+        p = p.strip("/")
+        if fnmatch.fnmatch(rel, p) or any(fnmatch.fnmatch(x, p) for x in partes):
+            return True
+    return False
+
+
+def arquivos(pasta: Path, padroes):
+    for raiz, dirs, nomes in os.walk(pasta):
+        raiz = Path(raiz)
+        rel_raiz = raiz.relative_to(pasta).as_posix()
+        rel_raiz = "" if rel_raiz == "." else rel_raiz + "/"
+        dirs[:] = sorted(d for d in dirs if not ignorado(rel_raiz + d, padroes))
+        for n in sorted(nomes):
+            if not ignorado(rel_raiz + n, padroes):
+                yield raiz / n, rel_raiz + n
+
+
+def copiar(origem: Path, destino: Path, padroes):
+    n = 0
+    for arq, rel in arquivos(origem, padroes):
+        alvo = destino / rel
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(arq, alvo)
+        n += 1
+    return n
+
+
+def rodar(*cmd, **kw):
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
+    r = subprocess.run([str(c) for c in cmd], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", env=env, **kw)
+    if r.returncode != 0:
+        sys.stderr.write(r.stdout + r.stderr)
+        raise SystemExit(f"falhou: {' '.join(map(str, cmd))}")
+    return r.stdout
+
+
+def nome_normalizado(nome: str) -> str:
+    return nome.lower().replace("_", "-").replace(".", "-")
+
+
+def venv_do_projeto(slug: str, fonte: Path, ignorar) -> Path:
+    """Venv com os requisitos do projeto (menos os ignorados); refeito se mudarem."""
+    req = fonte / "requirements.txt"
+    linhas = []
+    if req.exists():
+        for linha in req.read_text(encoding="utf8").splitlines():
+            linha = linha.split("#")[0].strip()
+            nome = linha.split(";")[0]
+            for sep in "<>=!~[ ":
+                nome = nome.split(sep)[0]
+            if linha and nome_normalizado(nome) not in {nome_normalizado(i) for i in ignorar}:
+                linhas.append(linha)
+    requisitos = "\n".join(linhas) + "\n"
+    venv = CACHE / f"venv-{slug}"
+    python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    marca = venv / "lobohub-requisitos.txt"
+    if not python.exists() or not marca.exists() or marca.read_text(encoding="utf8") != requisitos:
+        print("  criando venv com:", ", ".join(linhas) or "(nada)")
+        if venv.exists():
+            shutil.rmtree(venv)
+        rodar(sys.executable, "-m", "venv", venv)
+        reqs = venv / "requisitos.txt"
+        reqs.write_text(requisitos, encoding="utf8")
+        rodar(python, "-m", "pip", "install", "-q", "-r", reqs)
+        marca.write_text(requisitos, encoding="utf8")
+    return python
+
+
+def pacotes_do_pyodide() -> set:
+    arq = CACHE / f"pyodide-lock-{PYODIDE_VERSAO}.json"
+    if not arq.exists():
+        CACHE.mkdir(exist_ok=True)
+        with urllib.request.urlopen(PYODIDE_URL + "pyodide-lock.json") as r:
+            arq.write_bytes(r.read())
+    return set(json.loads(arq.read_text(encoding="utf8"))["packages"])
+
+
+def wheels_para_o_navegador(python: Path, distribuicoes, destino: Path):
+    """Baixa wheels puras (py3-none-any) para o Pyodide; pacotes com código
+    compilado (ex.: MarkupSafe) vêm do próprio repositório do Pyodide."""
+    destino.mkdir(parents=True, exist_ok=True)
+    pyodide = None
+    wheels, pacotes = [], []
+    for d in distribuicoes:
+        nome, versao = d["nome"], d["versao"]
+        if nome_normalizado(nome) in {"pip", "setuptools", "wheel"}:
+            continue
+        antes = set(destino.iterdir())
+        r = subprocess.run(
+            [str(python), "-m", "pip", "download", "-q", "--no-deps", "--only-binary=:all:",
+             "--platform", "any", "--python-version", PYTHON_PYODIDE,
+             "--implementation", "py", "--abi", "none", "-d", str(destino), f"{nome}=={versao}"],
+            capture_output=True, text=True,
+        )
+        novos = set(destino.iterdir()) - antes
+        if r.returncode == 0 and novos:
+            wheels += [p.name for p in novos]
+            continue
+        pyodide = pyodide or pacotes_do_pyodide()
+        if nome.lower() in pyodide:
+            pacotes.append(nome.lower())
+        elif nome_normalizado(nome) in pyodide:
+            pacotes.append(nome_normalizado(nome))
+        else:
+            raise SystemExit(
+                f"{nome} {versao} não tem wheel pura nem pacote no Pyodide {PYODIDE_VERSAO}"
+            )
+    return sorted(wheels), sorted(pacotes)
+
+
+def construir_flask(pr: dict, fonte: Path, saida: Path):
+    cfg = pr["flask"]
+    python = venv_do_projeto(pr["slug"], fonte, cfg.get("ignorar_requisitos", []))
+    CACHE.mkdir(exist_ok=True)
+    cfg_arq = CACHE / f"flask-{pr['slug']}.json"
+    info_arq = CACHE / f"flask-{pr['slug']}-info.json"
+    cfg_arq.write_text(json.dumps(cfg), encoding="utf8")
+    # cópia descartável: o app roda nela, então __pycache__ e afins não sujam projetos/
+    trabalho = CACHE / f"fonte-{pr['slug']}"
+    if trabalho.exists():
+        shutil.rmtree(trabalho)
+    copiar(fonte, trabalho, NUNCA_PUBLICAR)
+    print(rodar(python, FLASK_PYODIDE / "prerender.py", trabalho, saida, cfg_arq, info_arq), end="")
+    info = json.loads(info_arq.read_text(encoding="utf8"))
+
+    lobohub = saida / "lobohub"
+    wheels, pacotes = wheels_para_o_navegador(python, info["distribuicoes"], lobohub / "wheels")
+    print(f"  wheels: {', '.join(wheels)}")
+    print(f"  pacotes do Pyodide: {', '.join(pacotes) or '(nenhum)'}")
+
+    fora_do_zip = NUNCA_PUBLICAR + pr.get("nao_publicar", []) + [info["pasta_estatica"]]
+    with zipfile.ZipFile(lobohub / "app.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for arq, rel in arquivos(fonte, fora_do_zip):
+            z.write(arq, rel)
+
+    shutil.copy2(FLASK_PYODIDE / "flask-shim.js", lobohub / "flask-shim.js")
+    shutil.copy2(FLASK_PYODIDE / "runtime.py", lobohub / "runtime.py")
+    (lobohub / "config.json").write_text(json.dumps({
+        "pyodide": PYODIDE_URL,
+        "app": cfg["app"],
+        "pacotes": pacotes,
+        "wheels": wheels,
+        "rotas": info["rotas"],
+    }, ensure_ascii=False, indent=1), encoding="utf8")
+
+
+def main():
+    catalogo = json.loads((RAIZ / "projetos.json").read_text(encoding="utf8"))
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    DIST.mkdir()
+
+    for item in HUB:
+        origem = RAIZ / item
+        if origem.is_dir():
+            copiar(origem, DIST / item, NUNCA_PUBLICAR + ASSETS_FORA)
+        else:
+            shutil.copy2(origem, DIST / item)
+
+    for pr in catalogo["projetos"]:
+        fonte = RAIZ / "projetos" / pr["slug"]
+        saida = DIST / "projetos" / pr["slug"]
+        if not fonte.is_dir():
+            raise SystemExit(f"{fonte} não existe: rode python tools/importar.py {pr['slug']}")
+        print(f"{pr['slug']} ({pr['tipo']})")
+        if pr["tipo"] == "estatico":
+            n = copiar(fonte, saida, NUNCA_PUBLICAR + pr.get("nao_publicar", []))
+            print(f"  {n} arquivos")
+        elif pr["tipo"] == "flask":
+            construir_flask(pr, fonte, saida)
+        else:
+            raise SystemExit(f"tipo desconhecido: {pr['tipo']}")
+
+    total = sum(f.stat().st_size for f in DIST.rglob("*") if f.is_file())
+    print(f"dist/ pronto ({total / 1e6:.1f} MB)")
+
+
+if __name__ == "__main__":
+    main()

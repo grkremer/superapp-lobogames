@@ -1,0 +1,716 @@
+/* Runs on older browsers too (Chrome 61+, iOS 13+): no :has(), no color-mix(),
+   no aspect-ratio or gap in flexbox without a fallback. See OLDER BROWSERS at
+   the end. */
+
+/* ============================================================
+   RESET & CUSTOM PROPERTIES
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #08090d;
+  --panel: #0e1018;
+  --panel2: #141828;
+  --border: rgba(45,226,230,0.18);
+  --border-hover: rgba(45,226,230,0.55);
+
+  --neon: #2de2e6;
+  --neon-glow: rgba(45,226,230,0.45);
+
+  --bat: #ffe14d;
+  --bat-glow: rgba(255,225,77,0.45);
+
+  --spider: #ff2e5b;
+  --spider-glow: rgba(255,46,91,0.45);
+
+  --text: #e6f6f7;
+  --text2: #7e93a6;
+  --text3: #4a5a6b;
+
+  --radius: 14px;
+  --radius-sm: 8px;
+  --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Orbitron', 'Inter', system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Two faint pools of colour so the near-black never reads as flat. A fixed
+   layer rather than background-attachment: fixed, which phones repaint on
+   every scroll. */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 70% 50% at 20% 0%,  rgba(45,226,230,0.10), transparent 70%),
+    radial-gradient(ellipse 60% 45% at 85% 12%, rgba(255,46,91,0.08),  transparent 70%);
+}
+
+.wrapper {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+}
+
+/* ============================================================
+   INTRODUCTION — top of the setup dialog, kept off the board screen
+   ============================================================ */
+.setup-intro {
+  text-align: center;
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.kicker {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--neon);
+  text-shadow: 0 0 12px var(--neon-glow);
+  margin-bottom: 10px;
+}
+
+.main-title {
+  font-family: var(--font-display);
+  font-size: 26px;                       /* for browsers without clamp() */
+  font-size: clamp(22px, 6vw, 32px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 18px rgba(255,255,255,0.25);
+}
+.main-title .highlight {
+  color: var(--neon);
+  text-shadow: 0 0 20px var(--neon-glow), 0 0 40px var(--neon-glow);
+}
+
+.subtitle {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text2);
+}
+
+/* ============================================================
+   BOARD
+   ============================================================ */
+.board-area {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 380px) auto;
+  justify-content: center;
+  align-items: center;
+  grid-gap: 18px;                        /* gap's name before Chrome 66 */
+  gap: 18px;
+}
+
+.board-container {
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.board { display: block; width: 100%; height: 100%; }
+
+.point-empty {
+  transition: r var(--transition);
+}
+
+.piece {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.piece.is-new    { animation: dropIn 0.2s cubic-bezier(0.34, 1.4, 0.64, 1); }
+.piece.is-lifted { opacity: 0.2; }
+
+@keyframes dropIn {
+  from { opacity: 0; transform: scale(0.7); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* No touch-action here: it is ignored on SVG shapes, board.js stops the scroll instead. */
+.point-hit { outline: none; }
+.point-hit.has-piece { cursor: grab; }
+
+/* The hit target sits above the mark, so the hover ring is drawn on it. */
+.point-hit.has-piece:hover {
+  fill: rgba(45,226,230,0.10);
+  stroke: rgba(45,226,230,0.45);
+  stroke-width: 1.5;
+}
+
+.point-hit.drop-ok {
+  fill: rgba(45,226,230,0.16);
+  stroke: var(--neon);
+  stroke-width: 2.5;
+}
+
+/* ============================================================
+   BUCKETS
+   ============================================================ */
+.bucket-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bucket {
+  position: relative;
+  width: 64px; height: 64px;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition: var(--transition);
+}
+.bucket svg { width: 44px; height: 44px; overflow: visible; }
+
+/* Each bucket sets its own --c (colour), --c-rgb (the same, as "r, g, b", for
+   see-through shades) and --ink (badge text) inline. */
+.bucket { border-color: rgba(var(--c-rgb), 0.4); }
+.bucket:hover:not(.is-empty) {
+  border-color: var(--c);
+  box-shadow: 0 0 14px rgba(var(--c-rgb), 0.45);
+}
+
+.bucket.is-empty { cursor: default; }
+.bucket.is-empty svg { opacity: 0.25; }
+
+.bucket.drop-ok {
+  background: var(--panel2);
+  border-color: var(--neon);
+  box-shadow: 0 0 16px var(--neon-glow);
+}
+
+/* How many pieces are left, as a badge on the corner. */
+.bucket-count {
+  position: absolute;
+  right: -7px; bottom: -7px;
+  min-width: 22px; height: 22px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--c);
+}
+.bucket.is-empty .bucket-count { background: var(--text3); color: var(--text); }
+
+/* Pieces of other colours stay in piles beside the bucket, on the side away
+   from the board. */
+.bucket-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#buckets-bat .bucket-row { flex-direction: row-reverse; }
+
+/* The piles stack up; the column keeps its width even with none, so the
+   board doesn't shift when the first pile appears. */
+.piles {
+  width: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pile {
+  position: relative;
+  width: 28px; height: 28px;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  border: 1.5px dashed rgba(var(--c-rgb), 0.6);
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Trophies have a dashed rim; the player's own pieces from another bucket a solid one. */
+.pile.is-own { border-style: solid; }
+.pile svg { width: 20px; height: 20px; overflow: visible; }
+.pile .bucket-count {
+  right: -7px; bottom: -5px;
+  min-width: 15px; height: 15px;
+  padding: 0 4px;
+  font-size: 10px;
+}
+
+/* ============================================================
+   DRAG
+   ============================================================ */
+.piece-icon { filter: drop-shadow(0 0 5px rgba(var(--c-rgb), 0.45)); }
+
+.drag-ghost {
+  position: fixed;
+  left: 0; top: 0;
+  width: 58px; height: 58px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 100;
+  /* Its own layer: moving it doesn't repaint the board underneath. */
+  will-change: transform;
+}
+
+body.dragging, body.dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+
+/* ============================================================
+   LEGEND
+   ============================================================ */
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  padding: 14px 22px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 24px rgba(45,226,230,0.05);
+}
+
+.legend-item { display: flex; align-items: center; gap: 8px; }
+
+.legend-dot {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+.legend-dot svg { width: 17px; height: 17px; overflow: visible; }
+
+.legend-dot.bat {
+  border: 1.5px solid var(--bat);
+  color: var(--bat);
+  fill: var(--bat);
+  box-shadow: 0 0 10px var(--bat-glow);
+}
+.legend-dot.spider {
+  border: 1.5px solid var(--spider);
+  color: var(--spider);
+  box-shadow: 0 0 10px var(--spider-glow);
+}
+
+.legend-text { font-size: 13px; color: var(--text2); white-space: nowrap; }
+.legend-text b { color: var(--text); font-variant-numeric: tabular-nums; margin-left: 2px; }
+
+.legend-item.bat    .legend-text b { color: var(--bat); }
+.legend-item.spider .legend-text b { color: var(--spider); }
+
+/* ============================================================
+   ACTIONS
+   ============================================================ */
+.actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+.btn-primary, .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  padding: 11px 20px;
+  background: transparent;
+  border: 1.5px solid;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-primary {
+  color: var(--neon);
+  border-color: var(--neon);
+  box-shadow: 0 0 14px var(--neon-glow), inset 0 0 14px rgba(45,226,230,0.10);
+  text-shadow: 0 0 8px var(--neon-glow);
+}
+.btn-primary:hover {
+  background: rgba(45,226,230,0.12);
+  box-shadow: 0 0 24px var(--neon-glow), inset 0 0 20px rgba(45,226,230,0.16);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  color: var(--text2);
+  border-color: rgba(255,255,255,0.14);
+}
+.btn-secondary:hover:not(:disabled) {
+  color: var(--text);
+  border-color: rgba(255,255,255,0.35);
+  transform: translateY(-1px);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ============================================================
+   HINT & FOOTER
+   ============================================================ */
+.hint {
+  font-size: 12.5px;
+  color: var(--text3);
+  text-align: center;
+  line-height: 1.8;
+}
+.hint strong { color: var(--text2); font-weight: 600; }
+
+.board-footer {
+  padding-top: 6px;
+  font-size: 11.5px;
+  color: var(--text3);
+  text-align: center;
+}
+
+/* ============================================================
+   SETUP DIALOG
+   ============================================================ */
+.setup {
+  margin: auto;
+  width: calc(100% - 32px);
+  max-width: 760px;
+  color-scheme: dark;
+  padding: 26px 24px 22px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius);
+  box-shadow: 0 0 40px rgba(45,226,230,0.18);
+}
+/* Darker rather than blurred: a blur behind the dialog is slow on older devices. */
+.setup::backdrop { background: rgba(4,5,8,0.82); }
+/* Browsers with <dialog> do this themselves; app.js covers the others. */
+.setup:not([open]) { display: none; }
+
+.setup-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--neon);
+  text-shadow: 0 0 12px var(--neon-glow);
+  margin-bottom: 18px;
+}
+
+.setup-boards { border: none; margin-bottom: 18px; }
+.setup-boards legend { font-size: 14px; color: var(--text2); margin-bottom: 10px; }
+
+.board-choices {
+  display: grid;
+  /* 35 boards: always 7 columns × 5 rows. */
+  grid-template-columns: repeat(7, 1fr);
+  grid-gap: 8px;
+  gap: 8px;
+}
+
+.board-choice { display: block; position: relative; min-width: 0; cursor: pointer; }
+.board-choice input { position: absolute; opacity: 0; pointer-events: none; }
+
+/* The card is the box right after the radio, so it follows the radio's state
+   with + (older browsers have no :has()). */
+.board-choice-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: var(--transition);
+}
+.board-choice-box svg { width: 72%; height: 72%; color: var(--text3); transition: var(--transition); }
+.board-choice:hover .board-choice-box { border-color: var(--border-hover); }
+
+.board-choice input:checked + .board-choice-box {
+  border-color: var(--neon);
+  box-shadow: 0 0 12px var(--neon-glow);
+}
+.board-choice input:checked + .board-choice-box svg { color: var(--neon); }
+.board-choice input:focus-visible + .board-choice-box { outline: 2px solid var(--neon); outline-offset: 2px; }
+
+.setup-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  font-size: 14px;
+  color: var(--text2);
+}
+.setup-field select,
+.bucket-setup input[type="number"] {
+  width: 72px;
+  padding: 8px 10px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.setup-field select:focus,
+.bucket-setup input[type="number"]:focus { outline: none; border-color: var(--neon); box-shadow: 0 0 10px var(--neon-glow); }
+
+/* One block per player, side by side when there is room. */
+.player-setups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  grid-gap: 18px 28px;
+  gap: 18px 28px;
+}
+
+.setup-player { border: none; min-width: 0; }
+.setup-player legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: var(--text2);
+}
+.setup-player legend svg { width: 20px; height: 20px; overflow: visible; }
+.setup-player .setup-field { margin-bottom: 4px; }
+
+/* Each bucket: a preview of its piece, how many it starts with, its colour.
+   The line inside the fieldset lays them out: older browsers can't make a
+   fieldset a flex container. */
+.bucket-setup { margin-top: 10px; border: none; min-width: 0; }
+.bucket-setup-line { display: flex; align-items: center; gap: 10px; }
+
+.bucket-preview { flex-shrink: 0; width: 32px; height: 32px; }
+.bucket-preview svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.bucket-setup input[type="number"] { width: 60px; flex-shrink: 0; }
+
+.swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.swatch { position: relative; cursor: pointer; }
+.swatch input { position: absolute; opacity: 0; pointer-events: none; }
+
+/* The colour is the dot right after the radio, so it follows the radio's
+   state with + (older browsers have no :has()). */
+.swatch-dot {
+  position: relative;
+  display: block;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--c);
+  transition: var(--transition);
+}
+.swatch:hover .swatch-dot { transform: scale(1.15); }
+
+/* The chosen colour gets a ring, set off from the swatch by a dark gap. */
+.swatch input:checked + .swatch-dot {
+  box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--c),
+              0 0 12px rgba(var(--c-rgb), 0.6);
+}
+.swatch input:focus-visible + .swatch-dot { outline: 2px solid var(--neon); outline-offset: 5px; }
+
+/* A colour another bucket is using: hollow and struck through. */
+.swatch input:disabled + .swatch-dot {
+  opacity: 0.5;
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--c);
+  cursor: not-allowed;
+  transform: none;
+}
+.swatch input:disabled + .swatch-dot::after {
+  content: '';
+  position: absolute;
+  left: -1px; right: -1px; top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--c);
+  transform: rotate(-45deg);
+}
+
+.setup-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+/* The buttons' own display would otherwise win over [hidden]. */
+.setup-actions [hidden] { display: none; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 460px) {
+  .wrapper { padding: 18px 16px 24px; gap: 20px; }
+  .legend { gap: 8px; padding: 12px; }
+  .actions { width: 100%; }
+  .board-choices { grid-gap: 5px; gap: 5px; }
+
+  /* No room beside the board: it takes the whole width, with Batman's
+     buckets in a row above it and Homem-Aranha's in a row below. */
+  .board-area {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'bat' 'board' 'spider';
+    grid-gap: 14px;
+    gap: 14px;
+  }
+  .board-container { grid-area: board; }
+  #buckets-bat     { grid-area: bat; }
+  #buckets-spider  { grid-area: spider; }
+
+  /* Sizes of buckets and piles, and the gaps around them; smaller on the
+     narrowest phones, further down. --slot is the width each bucket gets. */
+  .board-area {
+    --bucket: 48px; --pile: 22px; --slot: 100px;
+    --pile-gap: 7px; --tray-gap: 12px; --slot-gap: 10px;
+  }
+
+  .bucket-col {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--slot-gap);
+  }
+  .bucket { width: var(--bucket); height: var(--bucket); }
+  .bucket svg { width: 34px; height: 34px; }
+  .bucket-count { min-width: 19px; height: 19px; font-size: 11px; }
+
+  /* Each bucket sits centred in a slot of the same width for everyone, so
+     the buckets are centred on screen and the two players' rows line up.
+     Its piles go on the side away from the board, centred, three to a row:
+     below Homem-Aranha's buckets, and above Batman's, where a row of them
+     has room kept even when empty, so the board doesn't move when the
+     first one comes. */
+  .bucket-row { flex-direction: column; width: var(--slot); gap: var(--tray-gap); }
+  #buckets-bat .bucket-row { flex-direction: column-reverse; }
+  .piles {
+    width: auto;
+    max-width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px var(--pile-gap);
+  }
+  .piles:empty { display: none; }
+  #buckets-bat .piles { display: flex; min-height: var(--pile); }
+  .pile { width: var(--pile); height: var(--pile); }
+  .pile svg { width: 15px; height: 15px; }
+  .btn-primary, .btn-secondary { flex: 1; justify-content: center; }
+}
+
+/* The narrowest phones (down to 320px): three buckets still fit in a row. */
+@media (max-width: 374px) {
+  .board-area { --bucket: 42px; --pile: 18px; --slot: 84px; --pile-gap: 6px; --tray-gap: 11px; --slot-gap: 6px; }
+  .bucket svg { width: 30px; height: 30px; }
+  .pile svg { width: 13px; height: 13px; }
+  .pile .bucket-count { right: -6px; bottom: -4px; min-width: 12px; height: 12px; padding: 0 3px; font-size: 8.5px; }
+}
+
+/* ============================================================
+   OLDER BROWSERS
+   ============================================================ */
+
+/* No gap in flexbox (Chrome < 84, iOS < 14.5): app.js then sets .no-flex-gap
+   on <html>, and margins stand in for it. gap: 0 only matters when testing
+   these rules on a browser that does have it. */
+.no-flex-gap .wrapper,
+.no-flex-gap .bucket-col,
+.no-flex-gap .bucket-row,
+.no-flex-gap .piles,
+.no-flex-gap .legend,
+.no-flex-gap .legend-item,
+.no-flex-gap .actions,
+.no-flex-gap .btn-primary,
+.no-flex-gap .btn-secondary,
+.no-flex-gap .setup-field,
+.no-flex-gap .setup-player legend,
+.no-flex-gap .bucket-setup-line,
+.no-flex-gap .swatches,
+.no-flex-gap .setup-actions { gap: 0; }
+
+.no-flex-gap .wrapper > * + *          { margin-top: 26px; }
+.no-flex-gap .bucket-col > * + *       { margin-top: 14px; }
+.no-flex-gap #buckets-spider .piles    { margin-left: 8px; }
+.no-flex-gap #buckets-bat .piles       { margin-right: 8px; }
+.no-flex-gap .piles > * + *            { margin-top: 4px; }
+.no-flex-gap .legend                   { padding: 9px; }
+.no-flex-gap .legend > *               { margin: 5px 13px; }
+.no-flex-gap .legend-item > * + *      { margin-left: 8px; }
+.no-flex-gap .actions                  { margin-left: -6px; margin-right: -6px; margin-bottom: -12px; }
+.no-flex-gap .actions > *              { margin: 0 6px 12px; }
+.no-flex-gap .btn-primary svg,
+.no-flex-gap .btn-secondary svg        { margin-right: 8px; }
+.no-flex-gap .setup-field > * + *      { margin-left: 16px; }
+.no-flex-gap .setup-player legend svg  { margin-right: 8px; }
+.no-flex-gap .bucket-setup-line > * + * { margin-left: 10px; }
+.no-flex-gap .swatches                 { margin: -3px; }
+.no-flex-gap .bucket-setup-line .swatches { margin-left: 7px; }
+.no-flex-gap .swatch                   { margin: 3px; }
+.no-flex-gap .setup-actions > * + *    { margin-left: 10px; }
+
+@media (max-width: 460px) {
+  .no-flex-gap .wrapper > * + *        { margin-top: 20px; }
+  .no-flex-gap .actions                { width: calc(100% + 12px); }
+  .no-flex-gap .bucket-col             { margin: calc(var(--slot-gap) / -2); }
+  .no-flex-gap .bucket-col > *         { margin: calc(var(--slot-gap) / 2); }
+  .no-flex-gap #buckets-spider .piles {
+    margin: calc(var(--tray-gap) - 3px) calc(var(--pile-gap) / -2) -3px;
+  }
+  .no-flex-gap #buckets-bat .piles {
+    margin: -3px calc(var(--pile-gap) / -2) calc(var(--tray-gap) - 3px);
+    min-height: calc(var(--pile) + 6px);
+  }
+  .no-flex-gap .piles > *              { margin: 3px calc(var(--pile-gap) / 2); }
+  .no-flex-gap .legend                 { padding: 8px; }
+  .no-flex-gap .legend > *             { margin: 4px; }
+}
+
+/* No aspect-ratio (Chrome < 88, iOS < 15): the squares come from padding. */
+@supports not (aspect-ratio: 1) {
+  .board-container { position: relative; height: 0; padding-top: 100%; }
+  .board-container .board { position: absolute; top: 0; left: 0; }
+  .board-choice-box { position: relative; height: 0; padding-top: 100%; }
+  .board-choice-box svg { position: absolute; top: 14%; left: 14%; }
+}
+
+/* No <dialog> (iOS < 15.4): app.js opens it by setting [open] and sets
+   .no-dialog on <html>; it is laid over the page here, the shadow standing in
+   for the backdrop. */
+.no-dialog .setup[open] {
+  display: block;
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+  z-index: 200;
+  box-shadow: 0 0 40px rgba(45,226,230,0.18), 0 0 0 100vmax rgba(4,5,8,0.82);
+}
+.no-dialog.setup-open .wrapper { pointer-events: none; }
