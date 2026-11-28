@@ -1,7 +1,7 @@
-# Lobogames — hub de projetos
+# SuperApp LoBoGames — hub de projetos
 
 Hub dos jogos e apps digitais criados por estudantes de graduação da UFRGS no
-projeto de extensão **Lobogames** (Instituto de Informática, coordenação do
+projeto de extensão **LoBoGames** (Instituto de Informática, coordenação do
 Prof. Renato Perez Ribas). Todo semestre entram projetos novos; este
 repositório mantém todos eles no ar, publicados na página institucional do INF.
 
@@ -201,7 +201,7 @@ python -m http.server 8000      # na raiz do repositório
 
 ## Créditos
 
-- **Lobogames**: projeto de extensão do Instituto de Informática da UFRGS,
+- **LoBoGames**: projeto de extensão do Instituto de Informática da UFRGS,
   coordenado pelo Prof. Renato Perez Ribas.
 - **Hub** (este repositório): desenvolvido por Gustavo Kremer, doutorando no
   INF/UFRGS.

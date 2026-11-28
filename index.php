@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /*
- * Hub Lobogames: lista os projetos de projetos.json, do semestre mais recente
+ * Hub LoBoGames: lista os projetos de projetos.json, do semestre mais recente
  * para o mais antigo. Cada projeto fica em projetos/<slug>/.
  * Para incluir um projeto, veja o README.md do repositório superapp-lobogames.
  */
@@ -41,8 +41,8 @@ $total = array_sum(array_map('count', $porSemestre));
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lobogames</title>
-<meta name="description" content="Jogos e apps digitais criados por estudantes de graduação da UFRGS no projeto de extensão Lobogames.">
+<title>SuperApp LoBoGames</title>
+<meta name="description" content="Jogos e apps digitais criados por estudantes de graduação da UFRGS no projeto de extensão LoBoGames.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <style>
   :root {
@@ -88,7 +88,7 @@ $total = array_sum(array_map('count', $porSemestre));
   .hero img { width: 148px; height: auto; flex: none; }
   .hero h1 {
     margin: 0;
-    font-size: clamp(2.2rem, 6vw, 3.4rem);
+    font-size: clamp(1.9rem, 6vw, 3.4rem);
     line-height: 1.05;
     letter-spacing: -.02em;
   }
@@ -157,11 +157,11 @@ $total = array_sum(array_map('count', $porSemestre));
   <div class="wrap">
     <picture>
       <source srcset="assets/lobo.webp" type="image/webp">
-      <img src="assets/lobo.png" alt="Mascote do Lobogames, um lobo de cartola roxa correndo" width="422" height="480">
+      <img src="assets/lobo.png" alt="Mascote do LoBoGames, um lobo de cartola roxa correndo" width="422" height="480">
     </picture>
     <div>
-      <h1>Lobo<span>games</span></h1>
-      <p>Jogos e apps digitais criados por estudantes de graduação da UFRGS no projeto de extensão Lobogames.</p>
+      <h1>SuperApp LoBo<span>Games</span></h1>
+      <p>Jogos e apps digitais criados por estudantes de graduação da UFRGS no projeto de extensão LoBoGames.</p>
     </div>
   </div>
 </header>
@@ -206,7 +206,7 @@ $total = array_sum(array_map('count', $porSemestre));
 
 <footer>
   <div class="wrap">
-    <p><strong>Lobogames</strong> · projeto de extensão do Instituto de Informática da UFRGS, coordenado pelo Prof. Renato Perez Ribas.</p>
+    <p><strong>LoBoGames</strong> · projeto de extensão do Instituto de Informática da UFRGS, coordenado pelo Prof. Renato Perez Ribas.</p>
     <p>Cada jogo é de autoria dos estudantes indicados no cartão. Hub desenvolvido por Gustavo Kremer, doutorando no INF/UFRGS.</p>
   </div>
 </footer>
