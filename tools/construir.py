@@ -21,6 +21,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -40,6 +41,10 @@ PYTHON_PYODIDE = "3.14"
 HUB = ["index.php", "projetos.json", "assets"]
 NUNCA_PUBLICAR = [".git", ".gitignore", ".gitattributes", "__pycache__", "*.pyc", ".venv", "venv", ".DS_Store"]
 ASSETS_FORA = ["logo-original.png"]
+# No servidor, cada projeto também é aberto em <slug>/ (link simbólico ao lado
+# do index.php), então o slug não pode ter o nome de algo do hub.
+SLUG_VALIDO = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+SLUGS_RESERVADOS = {"assets", "projetos"}
 
 
 def ignorado(rel: str, padroes) -> bool:
@@ -231,6 +236,9 @@ def main():
             shutil.copy2(origem, DIST / item)
 
     for pr in catalogo["projetos"]:
+        if not SLUG_VALIDO.match(pr["slug"]) or pr["slug"] in SLUGS_RESERVADOS:
+            raise SystemExit(f"slug inválido: {pr['slug']!r} (minúsculas, números e hífen; "
+                             f"não pode ser {', '.join(sorted(SLUGS_RESERVADOS))})")
         fonte = RAIZ / "projetos" / pr["slug"]
         saida = DIST / "projetos" / pr["slug"]
         if not fonte.is_dir():

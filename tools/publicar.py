@@ -6,11 +6,16 @@
 
 Usa o cliente sftp do OpenSSH (vem com o Windows 10+, Linux e macOS) e a chave
 SSH ~/.ssh/id_lobogames instalada em html.inf.ufrgs.br (veja o README). Os arquivos vão para
-public_html/superapp-lobogames/, publicado em https://www.inf.ufrgs.br/~rpribas/superapp-lobogames/;
+public_html/superapp/, publicado em https://www.inf.ufrgs.br/~rpribas/superapp/;
 a pasta própria evita sobrescrever a página pessoal que já existe em
 public_html/. Arquivos antigos no servidor não são apagados.
+
+Os projetos ficam em superapp/projetos/<slug>/, mas são abertos em
+superapp/<slug>/: para cada um, é criado o link simbólico <slug> -> projetos/<slug>
+(o nginx do INF não aceita regras de reescrita, mas segue links simbólicos).
 """
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -42,8 +47,8 @@ def main():
     p.add_argument("--chave", default=str(Path.home() / ".ssh" / "id_lobogames"),
                    help="chave SSH (padrão: ~/.ssh/id_lobogames, se existir)")
     p.add_argument("--usuario", default="rpribas")
-    p.add_argument("--destino", default="public_html/superapp-lobogames",
-                   help="pasta remota, relativa à home do usuário (padrão: public_html/superapp-lobogames)")
+    p.add_argument("--destino", default="public_html/superapp",
+                   help="pasta remota, relativa à home do usuário (padrão: public_html/superapp)")
     p.add_argument("--simular", action="store_true", help="só mostra os comandos")
     args = p.parse_args()
 
@@ -68,6 +73,11 @@ def main():
             comandos.append(f"put {aspas(item.as_posix())} {aspas(remoto)}")
             comandos.append(f"chmod 644 {aspas(remoto)}")
             arquivos += 1
+
+    # Endereço curto de cada projeto: <slug> -> projetos/<slug>. O "-" ignora o
+    # erro quando o link já existe.
+    for pr in json.loads((DIST / "projetos.json").read_text(encoding="utf8"))["projetos"]:
+        comandos.append(f"-symlink {aspas('projetos/' + pr['slug'])} {aspas(destino + '/' + pr['slug'])}")
 
     if args.simular:
         print("\n".join(comandos))

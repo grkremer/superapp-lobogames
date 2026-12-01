@@ -3,7 +3,8 @@
 Hub dos jogos e apps digitais criados por estudantes de graduação da UFRGS no
 projeto de extensão **LoBoGames** (Instituto de Informática, coordenação do
 Prof. Renato Perez Ribas). Todo semestre entram projetos novos; este
-repositório mantém todos eles no ar, publicados na página institucional do INF.
+repositório mantém todos eles no ar, publicados na página institucional do INF:
+<https://www.inf.ufrgs.br/~rpribas/superapp/>.
 
 ## Como funciona
 
@@ -51,10 +52,22 @@ superapp-lobogames/
 Publicado, o hub fica assim no servidor:
 
 ```
-public_html/superapp-lobogames/
+public_html/superapp/
 ├── index.php, projetos.json, assets/
-└── projetos/<slug>/          cada projeto, aberto pelo cartão do hub
+├── projetos/<slug>/          cada projeto
+└── <slug> -> projetos/<slug> link simbólico: o endereço do projeto é
+                              superapp/<slug>/, sem o "projetos/"
 ```
+
+O nginx do INF não aceita regras de reescrita (`.htaccess`), mas segue links
+simbólicos. Por isso os links são criados pelo `publicar.py` (com o comando
+`symlink` do sftp), e os slugs `assets` e `projetos` são recusados pelo
+`construir.py`.
+
+O endereço antigo, `public_html/superapp-lobogames/`, tem só arquivos
+`index.php` que redirecionam (301) o hub e cada projeto da época
+(`superapp-lobogames/projetos/<slug>/`) para o endereço novo. Projetos
+incluídos depois não precisam de redirecionamento.
 
 ## Requisitos
 
@@ -71,9 +84,9 @@ python tools/publicar.py --simular   # confere a lista de arquivos
 python tools/publicar.py             # envia
 ```
 
-O hub vai para `public_html/superapp-lobogames/` da conta `rpribas` em
+O hub vai para `public_html/superapp/` da conta `rpribas` em
 **`html.inf.ufrgs.br`**, o servidor que o site lê, publicado em
-<https://www.inf.ufrgs.br/~rpribas/superapp-lobogames/> (`--destino`,
+<https://www.inf.ufrgs.br/~rpribas/superapp/> (`--destino`,
 `--usuario`, `--host` e `--chave` mudam isso). Guia do INF:
 <https://www.inf.ufrgs.br/admrede/paginas-web/informacoes/>.
 
@@ -211,6 +224,10 @@ o que estiver fora da pasta do projeto). Por exemplo:
 python -m http.server 8000      # na raiz do repositório
 # abra http://localhost:8000/dist/projetos/visualizador-21-8x8/
 ```
+
+Localmente não há os links simbólicos, então os cartões do hub (que apontam
+para `<slug>/`) só funcionam no servidor; abra os projetos por
+`dist/projetos/<slug>/`.
 
 ## Projetos
 

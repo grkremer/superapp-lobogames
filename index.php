@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 /*
  * Hub LoBoGames: lista os projetos de projetos.json, do semestre mais recente
- * para o mais antigo. Cada projeto fica em projetos/<slug>/.
+ * para o mais antigo. Cada projeto fica em projetos/<slug>/ e é aberto em
+ * <slug>/, um link simbólico criado por tools/publicar.py.
  * Para incluir um projeto, veja o README.md do repositório superapp-lobogames.
  */
 
@@ -187,7 +188,7 @@ $total = array_sum(array_map('count', $porSemestre));
             <img class="logo" src="<?= e($logo) ?>" alt="" width="56" height="56">
           <?php endif; ?>
           <div>
-            <h3><a href="projetos/<?= e(rawurlencode(basename((string) $p['slug']))) ?>/"><?= e((string) $p['titulo']) ?></a></h3>
+            <h3><a href="<?= e(rawurlencode(basename((string) $p['slug']))) ?>/"><?= e((string) $p['titulo']) ?></a></h3>
             <?php if (!empty($p['autores'])): ?>
               <p class="autores">por <?= e(implode(', ', (array) $p['autores'])) ?></p>
             <?php endif; ?>
