@@ -151,7 +151,7 @@
       "branch": "webapp-port",
       "pasta": "web/www",
       "tipo": "estatico",
-      "commit": "214cc2084f044d8b5622ae4b94270cd572e43705"
+      "commit": "81ec5164dfa2bd4b94dd569342d5c92edd41be7c"
     }
   ]
 }

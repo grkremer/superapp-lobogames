@@ -147,6 +147,8 @@ async function nextTurn() {
     });
     if (id !== requestId || match !== m)
         return; // partida recomeçada ou abandonada
+    // qual motor respondeu e quanto explorou (para conferir no inspetor do navegador)
+    $("#tabuleiro").dataset.ia = `${reply.engine} prof=${reply.depth} nos=${reply.nodes} ms=${reply.ms}`;
     // jogada rápida demais parece "instantânea": espera um pouco para dar para acompanhar
     const elapsed = performance.now() - started;
     if (elapsed < 450)
