@@ -131,6 +131,27 @@
         "/favicon.ico"
       ],
       "tipo": "estatico"
+    },
+    {
+      "slug": "lobogames-classic",
+      "titulo": "LoBoGames Classic (minimax)",
+      "descricao": "O app LoBoGames, agora no navegador: nove jogos lógicos de tabuleiro (Alquerque, Bagh Chal, Five Field Kono, Halma, Jogo da Velha, Tapatan, Tigres e Vacas, Tonkin e Tsoro Yematatu) contra uma IA minimax com três níveis de dificuldade, ou entre duas pessoas no mesmo aparelho.",
+      "autores": [
+        "Marco Antônio Vieira"
+      ],
+      "semestre": "2022/2",
+      "tags": [
+        "9 jogos",
+        "IA minimax",
+        "2 jogadores"
+      ],
+      "logo": "assets/projetos/lobogames-classic.png",
+      "repositorio": "https://github.com/marcoantonioaav/LoBoGames",
+      "repositorio_privado": true,
+      "branch": "webapp-port",
+      "pasta": "web/www",
+      "tipo": "estatico",
+      "commit": "214cc2084f044d8b5622ae4b94270cd572e43705"
     }
   ]
 }

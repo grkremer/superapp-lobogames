@@ -36,7 +36,8 @@ superapp-lobogames/
 │   ├── visualizador-21-alquerque/
 │   ├── tabuleiro-manual/
 │   ├── sistema-suico/
-│   └── relogio-xadrez/       entregue sem repositório; guardado só aqui
+│   ├── relogio-xadrez/       entregue sem repositório; guardado só aqui
+│   └── lobogames-classic/    só a pasta web/www do repositório do app
 ├── tools/
 │   ├── importar.py           traz/atualiza projetos do GitHub para projetos/
 │   ├── construir.py          monta dist/, a pasta publicada
@@ -144,6 +145,9 @@ Campos:
 | `titulo`, `descricao`, `autores`, `semestre`, `tags` | o que aparece no cartão do hub |
 | `logo` | ícone do cartão (ex.: `assets/projetos/<slug>.svg`, quadrado; opcional) |
 | `repositorio` | repositório original (o cartão leva a ele em "Código-fonte") |
+| `repositorio_privado` | `true` se o repositório é privado: o cartão não mostra "Código-fonte" (a importação usa as credenciais do git de quem importa) |
+| `branch` | branch acompanhada por `importar.py` (padrão: a branch padrão do repositório) |
+| `pasta` | traz só esta pasta do repositório (ex.: `web/www`, quando o site pronto fica numa subpasta) |
 | `commit` | versão publicada; preenchido por `importar.py` |
 | `tipo` | `estatico` (HTML/CSS/JS) ou `flask` |
 | `nao_publicar` | arquivos/pastas do repositório que não vão para o servidor (testes, ferramentas, slides...) |
@@ -238,6 +242,7 @@ para `<slug>/`) só funcionam no servidor; abra os projetos por
 | [Tabuleiro Manual](https://github.com/gcsimon/tabuleiro-manual) | Giovani Simon | 2026/2 | estático |
 | [Sistema Suíço — Gerenciador de Torneios](https://github.com/kekobreyer/Sistema_Suico) | Erico Breyer | 2026/2 | estático |
 | Relógio para Jogos (sem repositório; build web do Expo) | Matheus Damasceno de Lima | 2026/1 | estático |
+| LoBoGames Classic (minimax) (repositório privado, branch `webapp-port`, pasta `web/www`) | Marco Antônio Vieira | 2022/2 | estático |
 
 ## Créditos
 

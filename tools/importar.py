@@ -18,6 +18,10 @@ que ele pega o último commit e o anota.
 
 Projetos sem "repositorio" (entregues direto, fora do GitHub) ficam guardados
 em projetos/<slug>/ neste repositório e são ignorados aqui.
+
+"branch" escolhe a branch acompanhada (padrão: a branch padrão do repositório)
+e "pasta" traz só uma pasta do repositório (ex.: "web/www", o site pronto).
+Repositórios privados funcionam com as credenciais do git de quem importa.
 """
 import argparse
 import io
@@ -39,13 +43,17 @@ def git(*args, cwd):
     ).stdout
 
 
-def baixar(repositorio: str, ref: str, destino: Path) -> str:
-    """Extrai o conteúdo de `ref` (commit ou HEAD) em `destino`; devolve o commit."""
+def baixar(repositorio: str, ref: str, destino: Path, pasta: str = "") -> str:
+    """Extrai o conteúdo de `ref` (commit, branch ou HEAD) em `destino`; devolve o commit.
+
+    Com `pasta`, extrai só essa pasta do repositório (ex.: "web/www").
+    """
     with tempfile.TemporaryDirectory() as tmp:
         git("init", "-q", cwd=tmp)
         git("fetch", "-q", "--depth", "1", repositorio, ref, cwd=tmp)
         commit = git("rev-parse", "FETCH_HEAD", cwd=tmp).decode().strip()
-        arquivo = git("archive", "--format=tar", "FETCH_HEAD", cwd=tmp)
+        arvore = f"FETCH_HEAD:{pasta.strip('/')}" if pasta else "FETCH_HEAD"
+        arquivo = git("archive", "--format=tar", arvore, cwd=tmp)
     if destino.exists():
         shutil.rmtree(destino)
     destino.mkdir(parents=True)
@@ -76,9 +84,10 @@ def main():
             if args.slugs:
                 print(f"{pr['slug']}: sem repositório, fica como está em projetos/")
             continue
-        ref = "HEAD" if args.atualizar or not pr.get("commit") else pr["commit"]
+        ponta = pr.get("branch", "HEAD")
+        ref = ponta if args.atualizar or not pr.get("commit") else pr["commit"]
         print(f"{pr['slug']}: {pr['repositorio']} @ {ref[:10]}")
-        commit = baixar(pr["repositorio"], ref, RAIZ / "projetos" / pr["slug"])
+        commit = baixar(pr["repositorio"], ref, RAIZ / "projetos" / pr["slug"], pr.get("pasta", ""))
         if commit != pr.get("commit"):
             print(f"  commit {str(pr.get('commit'))[:10]} -> {commit[:10]}")
             pr["commit"] = commit

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoBoGames Classic</title>
+  <meta name="description" content="Jogos lógicos de tabuleiro contra a IA minimax ou entre duas pessoas: Alquerque, Bagh Chal, Five Field Kono, Halma, Jogo da Velha, Tapatan, Tigres e Vacas, Tonkin e Tsoro Yematatu.">
+  <link rel="icon" href="img/icone.png">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/ui/app.js"></script>
+</head>
+<body>
+  <main>
+    <!-- Menu principal (MainActivity) -->
+    <section class="tela" data-tela="menu" aria-labelledby="titulo-menu">
+      <h1 id="titulo-menu" class="logo"><img src="img/lobogames.png" alt="LoBoGames: jogos lógicos de tabuleiro" width="448" height="276"></h1>
+      <nav class="botoes" aria-label="Menu">
+        <button type="button" data-ir="preparar" data-modo="um">Um Jogador</button>
+        <button type="button" data-ir="preparar" data-modo="dois">Multijogador</button>
+        <button type="button" data-ir="como-jogar">Como Jogar</button>
+        <button type="button" data-ir="configuracoes">Configurações</button>
+        <button type="button" data-ir="sobre">Sobre</button>
+      </nav>
+    </section>
+
+    <!-- Escolha do jogo e da dificuldade (PreGameActivity) -->
+    <section class="tela" data-tela="preparar" aria-labelledby="titulo-preparar" hidden>
+      <h2 id="titulo-preparar">Um Jogador</h2>
+      <label class="campo">Selecionar Jogo:
+        <select id="escolha-jogo"></select>
+      </label>
+      <p class="lados" id="lados-preparar"></p>
+      <fieldset class="dificuldade" id="dificuldade">
+        <legend>Dificuldade</legend>
+        <label><input type="radio" name="dificuldade" value="facil" checked> Fácil</label>
+        <label><input type="radio" name="dificuldade" value="medio"> Médio</label>
+        <label><input type="radio" name="dificuldade" value="dificil"> Difícil</label>
+      </fieldset>
+      <div class="botoes">
+        <button type="button" id="jogar">Jogar</button>
+        <button type="button" class="secundario" data-ir="menu">Voltar</button>
+      </div>
+    </section>
+
+    <!-- Partida (GameActivity) -->
+    <section class="tela" data-tela="jogo" aria-labelledby="nome-jogo" hidden>
+      <h2 id="nome-jogo" class="nome-jogo">Jogo</h2>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <p id="lados-jogo" class="lados"></p>
+      <div class="tabuleiro-caixa">
+        <svg id="tabuleiro" class="tabuleiro" viewBox="0 0 100 100" role="group" aria-label="Tabuleiro"></svg>
+      </div>
+      <div class="botoes lado-a-lado">
+        <button type="button" data-ir="menu">Voltar ao menu</button>
+        <button type="button" id="recomecar">Recomeçar jogo</button>
+      </div>
+      <p id="anuncio" class="so-leitor" aria-live="polite"></p>
+    </section>
+
+    <!-- Regras (HowToPlayActivity) -->
+    <section class="tela" data-tela="como-jogar" aria-labelledby="titulo-regras" hidden>
+      <h2 id="titulo-regras">Como Jogar</h2>
+      <label class="campo">Selecionar Jogo:
+        <select id="escolha-regras"></select>
+      </label>
+      <p id="regras" class="regras"></p>
+      <div class="botoes">
+        <button type="button" data-ir="menu">Voltar</button>
+      </div>
+    </section>
+
+    <!-- Cores (SettingsActivity) -->
+    <section class="tela" data-tela="configuracoes" aria-labelledby="titulo-config" hidden>
+      <h2 id="titulo-config">Configurações</h2>
+      <div class="cores">
+        <label class="campo">Cor do jogador 1 <select id="cor-1"></select></label>
+        <label class="campo">Cor do jogador 2 <select id="cor-2"></select></label>
+        <label class="campo">Cor do cursor <select id="cor-cursor"></select></label>
+      </div>
+      <p id="aviso-cores" class="aviso" role="alert" hidden>Os dois jogadores precisam de cores diferentes.</p>
+      <div class="botoes">
+        <button type="button" id="salvar-cores">Salvar e voltar</button>
+      </div>
+    </section>
+
+    <!-- Sobre (AboutActivity) -->
+    <section class="tela" data-tela="sobre" aria-labelledby="titulo-sobre" hidden>
+      <h2 id="titulo-sobre">Sobre</h2>
+      <img class="logo-pequeno" src="img/lobogames.png" alt="" width="448" height="276">
+      <p>Aplicativo feito por Marco Antônio Vieira como parte do trabalho de conclusão de curso de Ciência da Computação.</p>
+      <p>Contato: <a href="mailto:marco.vieira@inf.ufrgs.br">marco.vieira@inf.ufrgs.br</a></p>
+      <p>Jogos incluídos por alunos do projeto de extensão LoBoGames, do Instituto de Informática da UFRGS. Versão para navegador: Gustavo Kremer.</p>
+      <p>Visite o site do projeto LoBoGames:<br><a href="https://www.inf.ufrgs.br/lobogames/" rel="noopener">https://www.inf.ufrgs.br/lobogames</a></p>
+      <p class="versao">Versão do aplicativo: 2.0.0 (web)</p>
+      <div class="botoes">
+        <button type="button" data-ir="menu">Voltar</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

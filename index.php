@@ -204,7 +204,7 @@ $total = array_sum(array_map('count', $porSemestre));
         <?php endif; ?>
         <div class="rodape">
           <span class="abrir" aria-hidden="true">Abrir →</span>
-          <?php if (!empty($p['repositorio'])): ?>
+          <?php if (!empty($p['repositorio']) && empty($p['repositorio_privado'])): ?>
             <a class="codigo" href="<?= e((string) $p['repositorio']) ?>" rel="noopener">Código-fonte</a>
           <?php endif; ?>
         </div>
