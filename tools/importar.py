@@ -15,6 +15,9 @@ Uso:
 Projeto novo: acrescente a entrada em projetos.json sem "commit" e rode
     python tools/importar.py <slug>
 que ele pega o último commit e o anota.
+
+Projetos sem "repositorio" (entregues direto, fora do GitHub) ficam guardados
+em projetos/<slug>/ neste repositório e são ignorados aqui.
 """
 import argparse
 import io
@@ -68,6 +71,10 @@ def main():
     mudou = False
     for pr in projetos:
         if args.slugs and pr["slug"] not in args.slugs:
+            continue
+        if not pr.get("repositorio"):
+            if args.slugs:
+                print(f"{pr['slug']}: sem repositório, fica como está em projetos/")
             continue
         ref = "HEAD" if args.atualizar or not pr.get("commit") else pr["commit"]
         print(f"{pr['slug']}: {pr['repositorio']} @ {ref[:10]}")

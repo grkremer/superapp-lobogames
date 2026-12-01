@@ -106,6 +106,31 @@
       ],
       "tipo": "estatico",
       "commit": "ab3e8f95673c53caf622efb9cce3f8d3c17b6887"
+    },
+    {
+      "slug": "relogio-xadrez",
+      "titulo": "Relógio para Jogos",
+      "descricao": "Relógio de xadrez para dois jogadores, com oito controles de tempo: clássico, incremento Fischer, atraso Bronstein, ampulheta, byo-yomi, overtime canadense, torneio em fases e personalizado. Melhor no computador ou em tablet deitado.",
+      "autores": [
+        "Matheus Damasceno de Lima"
+      ],
+      "semestre": "2026/1",
+      "tags": [
+        "relógio de xadrez",
+        "8 controles de tempo",
+        "2 jogadores"
+      ],
+      "logo": "assets/projetos/relogio-xadrez.svg",
+      "origem": "Entregue pelo aluno como build web do Expo (React Native); sem repositório público.",
+      "nao_publicar": [
+        "metadata.json"
+      ],
+      "caminhos_da_raiz": [
+        "/_expo/",
+        "/assets/",
+        "/favicon.ico"
+      ],
+      "tipo": "estatico"
     }
   ]
 }

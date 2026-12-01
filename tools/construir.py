@@ -7,13 +7,15 @@ dist/
   projetos/<slug>/                      cada projeto, pronto para servir
 
 Projetos "estatico" (HTML/CSS/JS) são copiados como estão, menos o que estiver
-em "nao_publicar". Projetos "flask" passam a rodar no navegador:
+em "nao_publicar". Se o projeto foi exportado para rodar na raiz de um site
+(caminhos como "/_expo/..."), "caminhos_da_raiz" lista esses prefixos, e a
+cópia em dist/ passa a usá-los relativos à pasta do projeto. Projetos "flask" passam a rodar no navegador:
   - um venv em .cache/ com os requisitos do projeto pré-renderiza a página e as
     rotas GET listadas em "rotas_estaticas" (tools/flask_pyodide/prerender.py);
   - o código Python vai em lobohub/app.zip, e os pacotes puros (Flask, Werkzeug,
     Jinja...) em lobohub/wheels/, para o Pyodide carregar;
   - lobohub/flask-shim.js responde às chamadas do app no navegador.
-Nenhum arquivo do projeto é alterado.
+Nenhum arquivo em projetos/ é alterado; os ajustes valem só para dist/.
 """
 import fnmatch
 import hashlib
@@ -69,6 +71,30 @@ def copiar(origem: Path, destino: Path, padroes):
         shutil.copy2(arq, alvo)
         n += 1
     return n
+
+
+def relativizar(saida: Path, prefixos) -> int:
+    """Troca "/prefixo" por "prefixo" nos .html, .js e .css de dist/<slug>/.
+
+    Só serve para projetos com o index.html na raiz da pasta: no navegador,
+    caminhos relativos resolvem a partir da página, inclusive os usados no JS.
+    """
+    trocas = 0
+    for arq in saida.rglob("*"):
+        if arq.suffix not in (".html", ".js", ".css"):
+            continue
+        with open(arq, encoding="utf8", newline="") as f:  # mantém as quebras de linha
+            texto = f.read()
+        novo = texto
+        for p in prefixos:
+            p = p.lstrip("/")
+            for aspas in ('"', "'", "("):
+                novo = novo.replace(aspas + "/" + p, aspas + p)
+        if novo != texto:
+            trocas += 1
+            with open(arq, "w", encoding="utf8", newline="") as f:
+                f.write(novo)
+    return trocas
 
 
 def rodar(*cmd, **kw):
@@ -213,6 +239,8 @@ def main():
         if pr["tipo"] == "estatico":
             n = copiar(fonte, saida, NUNCA_PUBLICAR + pr.get("nao_publicar", []))
             print(f"  {n} arquivos")
+            if pr.get("caminhos_da_raiz"):
+                print(f"  caminhos da raiz relativizados em {relativizar(saida, pr['caminhos_da_raiz'])} arquivos")
         elif pr["tipo"] == "flask":
             construir_flask(pr, fonte, saida)
         else:

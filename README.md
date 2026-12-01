@@ -8,7 +8,8 @@ repositório mantém todos eles no ar, publicados na página institucional do IN
 ## Como funciona
 
 - Cada projeto continua tendo o seu próprio repositório no GitHub, de quem o
-  criou. O hub guarda uma **cópia fiel** dele em `projetos/<slug>/`, fixada no
+  criou (ou, se foi entregue sem repositório, fica só aqui; veja
+  [Projeto sem repositório](#projeto-sem-repositório)). O hub guarda uma **cópia fiel** dele em `projetos/<slug>/`, fixada no
   commit anotado em `projetos.json`. Assim o projeto segue no ar mesmo que o
   repositório original mude, fique privado ou seja apagado, e sempre se sabe
   exatamente qual versão está publicada.
@@ -33,7 +34,8 @@ superapp-lobogames/
 │   ├── visualizador-21-8x8/
 │   ├── visualizador-21-alquerque/
 │   ├── tabuleiro-manual/
-│   └── sistema-suico/
+│   ├── sistema-suico/
+│   └── relogio-xadrez/       entregue sem repositório; guardado só aqui
 ├── tools/
 │   ├── importar.py           traz/atualiza projetos do GitHub para projetos/
 │   ├── construir.py          monta dist/, a pasta publicada
@@ -132,6 +134,8 @@ Campos:
 | `commit` | versão publicada; preenchido por `importar.py` |
 | `tipo` | `estatico` (HTML/CSS/JS) ou `flask` |
 | `nao_publicar` | arquivos/pastas do repositório que não vão para o servidor (testes, ferramentas, slides...) |
+| `origem` | só para projeto sem `repositorio`: de onde veio o código |
+| `caminhos_da_raiz` | prefixos de caminhos absolutos (ex.: `"/_expo/"`) que o build deixa relativos, para apps exportados para a raiz de um site |
 | `flask` | só para `tipo: flask`, veja abaixo |
 
 ### Atualizar um projeto
@@ -142,6 +146,19 @@ python tools/importar.py                               # refaz todos no commit a
 ```
 
 `git diff projetos/` mostra o que mudou antes de publicar.
+
+### Projeto sem repositório
+
+Quando o aluno entrega só os arquivos (por exemplo, o build web de um app
+Expo/React Native), eles ficam versionados direto em `projetos/<slug>/`, e a
+entrada em `projetos.json` não tem `repositorio` nem `commit`, e sim `origem`.
+`importar.py` ignora esses projetos, e o cartão não mostra "Código-fonte". Para
+atualizar, substitua a pasta pelos arquivos novos.
+
+O build web do Expo (`npx expo export --platform web`) aponta para a raiz do
+site (`/_expo/...`, `/assets/...`). Em vez de editar os arquivos, liste esses
+prefixos em `caminhos_da_raiz`, e `construir.py` os torna relativos na cópia
+em `dist/`.
 
 ## Projetos em Python (Flask)
 
@@ -203,6 +220,7 @@ python -m http.server 8000      # na raiz do repositório
 | [21 Jogos — Visualizador de partidas](https://github.com/Goldenkiuren/visualizador-21-jogos-logicos) | Augusto Mattei Grohmann | 2026/2 | estático |
 | [Tabuleiro Manual](https://github.com/gcsimon/tabuleiro-manual) | Giovani Simon | 2026/2 | estático |
 | [Sistema Suíço — Gerenciador de Torneios](https://github.com/kekobreyer/Sistema_Suico) | Erico Breyer | 2026/2 | estático |
+| Relógio para Jogos (sem repositório; build web do Expo) | Matheus Damasceno de Lima | 2026/1 | estático |
 
 ## Créditos
 
