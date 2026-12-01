@@ -32,7 +32,8 @@ superapp-lobogames/
 ├── projetos/                 cópia de cada repositório, no commit anotado
 │   ├── visualizador-21-8x8/
 │   ├── visualizador-21-alquerque/
-│   └── tabuleiro-manual/
+│   ├── tabuleiro-manual/
+│   └── sistema-suico/
 ├── tools/
 │   ├── importar.py           traz/atualiza projetos do GitHub para projetos/
 │   ├── construir.py          monta dist/, a pasta publicada
@@ -201,6 +202,7 @@ python -m http.server 8000      # na raiz do repositório
 | [Rastros](https://github.com/VPiacini/Visualizador_21) | Vinícius Piacini | 2026/2 | Flask |
 | [21 Jogos — Visualizador de partidas](https://github.com/Goldenkiuren/visualizador-21-jogos-logicos) | Augusto Mattei Grohmann | 2026/2 | estático |
 | [Tabuleiro Manual](https://github.com/gcsimon/tabuleiro-manual) | Giovani Simon | 2026/2 | estático |
+| [Sistema Suíço — Gerenciador de Torneios](https://github.com/kekobreyer/Sistema_Suico) | Erico Breyer | 2026/2 | estático |
 
 ## Créditos
 

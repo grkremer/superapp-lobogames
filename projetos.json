@@ -84,6 +84,28 @@
         "tabuleiros Giovani Ext.pptx"
       ],
       "tipo": "estatico"
+    },
+    {
+      "slug": "sistema-suico",
+      "titulo": "Sistema Suíço — Gerenciador de Torneios",
+      "descricao": "Organiza torneios de qualquer jogo pelo sistema suíço: cadastro de jogadores (um a um, por lista ou arquivo .txt), emparceiramento automático rodada a rodada sem revanches, lançamento de resultados e classificação com desempates, pronta para imprimir. Tudo fica salvo no navegador e pode ser exportado.",
+      "autores": [
+        "Erico Breyer"
+      ],
+      "semestre": "2026/2",
+      "tags": [
+        "torneio",
+        "sistema suíço",
+        "qualquer jogo"
+      ],
+      "logo": "assets/projetos/sistema-suico.svg",
+      "repositorio": "https://github.com/kekobreyer/Sistema_Suico",
+      "nao_publicar": [
+        "tests",
+        "docs"
+      ],
+      "tipo": "estatico",
+      "commit": "ab3e8f95673c53caf622efb9cce3f8d3c17b6887"
     }
   ]
 }
