@@ -45,6 +45,13 @@ $total = array_sum(array_map('count', $porSemestre));
 <title>SuperApp LoBoGames</title>
 <meta name="description" content="Jogos e apps digitais criados por estudantes de graduação da UFRGS no projeto de extensão LoBoGames.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icones/hub-180.png">
+<meta name="theme-color" content="#fbf8f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141018" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LoBoGames">
 <style>
   :root {
     --bg: #fbf8f3;

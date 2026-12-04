@@ -9,12 +9,17 @@ dist/
 Projetos "estatico" (HTML/CSS/JS) são copiados como estão, menos o que estiver
 em "nao_publicar". Se o projeto foi exportado para rodar na raiz de um site
 (caminhos como "/_expo/..."), "caminhos_da_raiz" lista esses prefixos, e a
-cópia em dist/ passa a usá-los relativos à pasta do projeto. Projetos "flask" passam a rodar no navegador:
+cópia em dist/ passa a usá-los relativos à pasta do projeto. Se existir
+tools/remendos/<slug>.py, as trocas de texto dele são aplicadas à cópia (para
+corrigir um build sem código-fonte, por exemplo). Projetos "flask" passam a rodar no navegador:
   - um venv em .cache/ com os requisitos do projeto pré-renderiza a página e as
     rotas GET listadas em "rotas_estaticas" (tools/flask_pyodide/prerender.py);
   - o código Python vai em lobohub/app.zip, e os pacotes puros (Flask, Werkzeug,
     Jinja...) em lobohub/wheels/, para o Pyodide carregar;
   - lobohub/flask-shim.js responde às chamadas do app no navegador.
+Todo projeto ganha lobohub/app.webmanifest e os ícones de assets/icones/
+(gerados por tools/icones.py), e as páginas dele ganham as tags que fazem o
+"Adicionar à tela inicial" do celular instalar o app com nome e ícone próprios.
 Nenhum arquivo em projetos/ é alterado; os ajustes valem só para dist/.
 """
 import fnmatch
@@ -22,6 +27,7 @@ import hashlib
 import json
 import os
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -29,18 +35,22 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+from icones import config as config_do_icone
+
 RAIZ = Path(__file__).resolve().parents[1]
 DIST = RAIZ / "dist"
 CACHE = RAIZ / ".cache"
 FLASK_PYODIDE = RAIZ / "tools" / "flask_pyodide"
+REMENDOS = RAIZ / "tools" / "remendos"
+ICONES = RAIZ / "assets" / "icones"
 
 PYODIDE_VERSAO = "314.0.7"  # Python 3.14
 PYODIDE_URL = f"https://cdn.jsdelivr.net/pyodide/v{PYODIDE_VERSAO}/full/"
 PYTHON_PYODIDE = "3.14"
 
-HUB = ["index.php", "projetos.json", "assets"]
+HUB = ["index.php", "projetos.json", "manifest.webmanifest", "assets"]
 NUNCA_PUBLICAR = [".git", ".gitignore", ".gitattributes", "__pycache__", "*.pyc", ".venv", "venv", ".DS_Store"]
-ASSETS_FORA = ["logo-original.png"]
+ASSETS_FORA = ["logo-original.png", "fontes"]
 # No servidor, cada projeto também é aberto em <slug>/ (link simbólico ao lado
 # do index.php), então o slug não pode ter o nome de algo do hub.
 SLUG_VALIDO = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -88,8 +98,7 @@ def relativizar(saida: Path, prefixos) -> int:
     for arq in saida.rglob("*"):
         if arq.suffix not in (".html", ".js", ".css"):
             continue
-        with open(arq, encoding="utf8", newline="") as f:  # mantém as quebras de linha
-            texto = f.read()
+        texto = ler(arq)
         novo = texto
         for p in prefixos:
             p = p.lstrip("/")
@@ -97,9 +106,96 @@ def relativizar(saida: Path, prefixos) -> int:
                 novo = novo.replace(aspas + "/" + p, aspas + p)
         if novo != texto:
             trocas += 1
-            with open(arq, "w", encoding="utf8", newline="") as f:
-                f.write(novo)
+            gravar(arq, novo)
     return trocas
+
+
+def ler(arq: Path) -> str:
+    with open(arq, encoding="utf8", newline="") as f:  # mantém as quebras de linha
+        return f.read()
+
+
+def gravar(arq: Path, texto: str):
+    with open(arq, "w", encoding="utf8", newline="") as f:
+        f.write(texto)
+
+
+def remendar(slug: str, saida: Path) -> int:
+    """Aplica as trocas de tools/remendos/<slug>.py (lista TROCAS de
+    (padrão de arquivo, texto original, texto novo)). Cada texto original tem
+    de aparecer exatamente uma vez: se o projeto mudar, o build para."""
+    arq = REMENDOS / f"{slug}.py"
+    if not arq.exists():
+        return 0
+    trocas = runpy.run_path(str(arq))["TROCAS"]
+    for padrao, antigo, novo in trocas:
+        achados = [(a, ler(a)) for a in sorted(saida.glob(padrao))]
+        achados = [(a, texto) for a, texto in achados if antigo in texto]
+        if len(achados) != 1 or achados[0][1].count(antigo) != 1:
+            raise SystemExit(f"{arq.name}: o trecho abaixo devia aparecer uma vez em {padrao}, "
+                             f"mas o projeto mudou:\n  {antigo[:120]}")
+        a, texto = achados[0]
+        gravar(a, texto.replace(antigo, novo))
+    return len(trocas)
+
+
+def instalavel(pr: dict, saida: Path):
+    """Manifest e ícones para o "Adicionar à tela inicial" (em lobohub/), e as
+    tags nas páginas do projeto. O app abre em <slug>/ e fica restrito a ela."""
+    slug = pr["slug"]
+    pasta = saida / "lobohub"
+    pasta.mkdir(parents=True, exist_ok=True)
+    for n in (512, 192, 180):
+        icone = ICONES / f"{slug}-{n}.png"
+        if not icone.exists():
+            raise SystemExit(f"{icone.relative_to(RAIZ)} não existe: rode python tools/icones.py {slug}")
+        shutil.copy2(icone, pasta / f"icone-{n}.png")
+    cor = config_do_icone(pr)["fundo"]
+    nome = pr.get("nome_curto", pr["titulo"])
+    manifest = {
+        "name": pr["titulo"],
+        "short_name": nome,
+        "description": pr["descricao"],
+        "lang": "pt-BR",
+        "start_url": "../",
+        "scope": "../",
+        "display": "standalone",
+        "background_color": cor,
+        "theme_color": cor,
+        "icons": [
+            {"src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        ],
+    }
+    (pasta / "app.webmanifest").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf8")
+
+    paginas = 0
+    for arq in saida.rglob("*.html"):
+        rel = arq.relative_to(saida)
+        if rel.parts[0] == "lobohub":
+            continue
+        texto = ler(arq)
+        if re.search(r"rel=[\"']?manifest", texto, re.I):
+            print(f"  {rel.as_posix()} já tem manifest; mantido o do projeto")
+            continue
+        fim = re.search(r"</head\s*>", texto, re.I)
+        if not fim:
+            continue
+        p = "../" * (len(rel.parts) - 1) + "lobohub/"
+        tags = (f'<link rel="manifest" href="{p}app.webmanifest">\n'
+                f'<link rel="apple-touch-icon" href="{p}icone-180.png">\n'
+                f'<meta name="theme-color" content="{cor}">\n'
+                f'<meta name="mobile-web-app-capable" content="yes">\n'
+                f'<meta name="apple-mobile-web-app-capable" content="yes">\n'
+                f'<meta name="apple-mobile-web-app-title" content="{html_attr(nome)}">\n')
+        gravar(arq, texto[:fim.start()] + tags + texto[fim.start():])
+        paginas += 1
+    return paginas
+
+
+def html_attr(s: str) -> str:
+    return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
 
 
 def rodar(*cmd, **kw):
@@ -253,6 +349,9 @@ def main():
             construir_flask(pr, fonte, saida)
         else:
             raise SystemExit(f"tipo desconhecido: {pr['tipo']}")
+        if remendos := remendar(pr["slug"], saida):
+            print(f"  {remendos} trocas de tools/remendos/{pr['slug']}.py")
+        print(f"  instalável: manifest e ícones em lobohub/, tags em {instalavel(pr, saida)} páginas")
 
     total = sum(f.stat().st_size for f in DIST.rglob("*") if f.is_file())
     print(f"dist/ pronto ({total / 1e6:.1f} MB)")

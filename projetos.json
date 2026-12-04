@@ -3,6 +3,7 @@
     {
       "slug": "visualizador-21-8x8",
       "titulo": "Rastros",
+      "nome_curto": "Rastros",
       "descricao": "Acompanhe, lance a lance e com animação, as partidas comentadas dos 21 jogos do livro, todos no tabuleiro 8×8. Rastros, Amazonas, Konane e Gomoku também podem ser jogados por duas pessoas no mesmo navegador.",
       "autores": [
         "Vinícius Piacini"
@@ -42,6 +43,7 @@
     {
       "slug": "visualizador-21-alquerque",
       "titulo": "21 Jogos — Visualizador de partidas",
+      "nome_curto": "21 Jogos",
       "descricao": "Visualizador e tabuleiro jogável dos 21 jogos de “Divirta-se com 21 Jogos Lógicos no Mesmo Tabuleiro” (vol. 2), todos no tabuleiro do Alquerque. Cole uma partida e veja cada lance, ou jogue com o mouse e o registro se escreve sozinho.",
       "autores": [
         "Augusto Mattei Grohmann"
@@ -66,6 +68,7 @@
     {
       "slug": "tabuleiro-manual",
       "titulo": "Tabuleiro Manual",
+      "nome_curto": "Tabuleiro",
       "descricao": "Um tabuleiro digital sem regras, como um tabuleiro físico com as peças na mão: 35 tabuleiros diferentes, peças arrastáveis e capturas. Serve para montar posições, demonstrar situações em aula ou só brincar.",
       "autores": [
         "Giovani Simon"
@@ -88,6 +91,7 @@
     {
       "slug": "sistema-suico",
       "titulo": "Sistema Suíço — Gerenciador de Torneios",
+      "nome_curto": "Sist. Suíço",
       "descricao": "Organiza torneios de qualquer jogo pelo sistema suíço: cadastro de jogadores (um a um, por lista ou arquivo .txt), emparceiramento automático rodada a rodada sem revanches, lançamento de resultados e classificação com desempates, pronta para imprimir. Tudo fica salvo no navegador e pode ser exportado.",
       "autores": [
         "Erico Breyer"
@@ -110,7 +114,8 @@
     {
       "slug": "relogio-xadrez",
       "titulo": "Relógio para Jogos",
-      "descricao": "Relógio de xadrez para dois jogadores, com oito controles de tempo: clássico, incremento Fischer, atraso Bronstein, ampulheta, byo-yomi, overtime canadense, torneio em fases e personalizado. Melhor no computador ou em tablet deitado.",
+      "nome_curto": "Relógio",
+      "descricao": "Relógio de xadrez para dois jogadores, com oito controles de tempo: clássico, incremento Fischer, atraso Bronstein, ampulheta, byo-yomi, overtime canadense, torneio em fases e personalizado. No celular em pé, cada jogador vê o seu relógio de frente.",
       "autores": [
         "Matheus Damasceno de Lima"
       ],
@@ -135,6 +140,7 @@
     {
       "slug": "lobogames-classic",
       "titulo": "LoBoGames Classic (minimax)",
+      "nome_curto": "LoBo Classic",
       "descricao": "O app LoBoGames, agora no navegador: nove jogos lógicos de tabuleiro (Alquerque, Bagh Chal, Five Field Kono, Halma, Jogo da Velha, Tapatan, Tigres e Vacas, Tonkin e Tsoro Yematatu) contra uma IA minimax com três níveis de dificuldade, ou entre duas pessoas no mesmo aparelho.",
       "autores": [
         "Marco Antônio Vieira"
@@ -146,6 +152,11 @@
         "2 jogadores"
       ],
       "logo": "assets/projetos/lobogames-classic.png",
+      "icone": {
+        "imagem": "assets/icones/fontes/lobogames-classic.png",
+        "fundo": "#f5f5f6",
+        "escala": 1.5
+      },
       "repositorio": "https://github.com/marcoantonioaav/LoBoGames",
       "repositorio_privado": true,
       "branch": "webapp-port",

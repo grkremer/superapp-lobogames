@@ -15,7 +15,8 @@ repositório mantém todos eles no ar, publicados na página institucional do IN
   repositório original mude, fique privado ou seja apagado, e sempre se sabe
   exatamente qual versão está publicada.
 - O código dos estudantes **não é editado** aqui. Correções vão para o
-  repositório original e são trazidas com `tools/importar.py`.
+  repositório original e são trazidas com `tools/importar.py` (sem
+  repositório, ficam em `tools/remendos/`, aplicadas só na cópia publicada).
 - A página institucional serve arquivos estáticos e PHP, mas não roda um
   servidor Python. Projetos HTML/CSS/JS vão como estão. Projetos em **Flask**
   passam a rodar **no navegador**, com [Pyodide](https://pyodide.org) (Python
@@ -28,8 +29,11 @@ superapp-lobogames/
 ├── index.php                 página do hub: lista os projetos de projetos.json
 ├── projetos.json             catálogo: título, autores, semestre, repositório,
 │                             commit publicado e como construir cada projeto
+├── manifest.webmanifest      nome e ícone do hub instalado na tela inicial
 ├── assets/                   logo e favicon do hub
 │   ├── projetos/             ícone de cada projeto, mostrado no cartão
+│   ├── icones/               ícones da tela inicial (gerados por icones.py)
+│   │   └── fontes/           imagens usadas no lugar do logo (não publicadas)
 │   └── logo-original.png     arte original em alta resolução (não é publicada)
 ├── projetos/                 cópia de cada repositório, no commit anotado
 │   ├── visualizador-21-8x8/
@@ -42,6 +46,8 @@ superapp-lobogames/
 │   ├── importar.py           traz/atualiza projetos do GitHub para projetos/
 │   ├── construir.py          monta dist/, a pasta publicada
 │   ├── publicar.py           envia dist/ ao servidor do INF por SFTP
+│   ├── icones.py             gera os ícones da tela inicial a partir dos logos
+│   ├── remendos/             ajustes aplicados só na cópia publicada (dist/)
 │   └── flask_pyodide/        adaptador que roda apps Flask no navegador
 │       ├── prerender.py      gera a página e as rotas GET fixas (no build)
 │       ├── runtime.py        atende as requisições dentro do Pyodide
@@ -133,9 +139,11 @@ para conferir na hora, acrescente `?v=1` ao endereço.
 
 2. `python tools/importar.py nome-curto-do-projeto` — baixa o código e anota o
    commit.
-3. Teste: `python tools/construir.py` e sirva `dist/` localmente (veja
+3. `python tools/icones.py nome-curto-do-projeto` — gera os ícones da tela
+   inicial a partir do logo (precisa do Edge ou do Chrome instalado).
+4. Teste: `python tools/construir.py` e sirva `dist/` localmente (veja
    [Testar localmente](#testar-localmente)).
-4. Faça commit e publique.
+5. Faça commit (inclusive de `assets/icones/`) e publique.
 
 Campos:
 
@@ -143,7 +151,9 @@ Campos:
 |-------|----------|
 | `slug` | nome da pasta em `projetos/` e no endereço do projeto |
 | `titulo`, `descricao`, `autores`, `semestre`, `tags` | o que aparece no cartão do hub |
-| `logo` | ícone do cartão (ex.: `assets/projetos/<slug>.svg`, quadrado; opcional) |
+| `nome_curto` | nome embaixo do ícone na tela inicial do celular (até uns 12 caracteres; padrão: `titulo`) |
+| `logo` | ícone do cartão (ex.: `assets/projetos/<slug>.svg`, quadrado); também é a base do ícone da tela inicial |
+| `icone` | opcional: outra imagem, cor de fundo ou escala para o ícone da tela inicial (veja `tools/icones.py`) |
 | `repositorio` | repositório original (o cartão leva a ele em "Código-fonte") |
 | `repositorio_privado` | `true` se o repositório é privado: o cartão não mostra "Código-fonte" (a importação usa as credenciais do git de quem importa) |
 | `branch` | branch acompanhada por `importar.py` (padrão: a branch padrão do repositório) |
@@ -176,6 +186,24 @@ O build web do Expo (`npx expo export --platform web`) aponta para a raiz do
 site (`/_expo/...`, `/assets/...`). Em vez de editar os arquivos, liste esses
 prefixos em `caminhos_da_raiz`, e `construir.py` os torna relativos na cópia
 em `dist/`.
+
+Sem código-fonte, correções vão em `tools/remendos/<slug>.py`: uma lista de
+trocas de texto que `construir.py` aplica só na cópia em `dist/`. Cada trecho
+original precisa aparecer exatamente uma vez; se o aluno mandar um build novo,
+o build para e avisa, em vez de publicar sem o ajuste. O do relógio
+(`tools/remendos/relogio-xadrez.py`) liga o layout de celular que o build web
+tinha desligado e faz as fontes acompanharem o tamanho da tela.
+
+### Adicionar à tela inicial
+
+O hub e cada projeto podem ser instalados no celular pelo menu do navegador
+("Adicionar à tela inicial" / "Instalar app"), cada um com nome, ícone e cor
+próprios, e abrem em tela cheia, sem a barra do navegador. Para isso,
+`construir.py` põe em `dist/projetos/<slug>/lobohub/` um `app.webmanifest` e os
+ícones de `assets/icones/`, e acrescenta as tags `<link rel="manifest">`,
+`apple-touch-icon` e `theme-color` nas páginas do projeto (se o projeto já tiver
+um manifest, o dele é mantido). O app instalado fica restrito a `<slug>/`.
+Ainda é preciso internet para usar: não há service worker nem cache offline.
 
 ## Projetos em Python (Flask)
 
