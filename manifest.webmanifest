@@ -1,6 +1,6 @@
 {
  "name": "SuperApp LoBoGames",
- "short_name": "LoBoGames",
+ "short_name": "SuperApp",
  "description": "Jogos e apps digitais criados por estudantes de graduação da UFRGS no projeto de extensão LoBoGames.",
  "lang": "pt-BR",
  "start_url": "./",

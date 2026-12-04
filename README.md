@@ -3,8 +3,9 @@
 Hub dos jogos e apps digitais criados por estudantes de graduação da UFRGS no
 projeto de extensão **LoBoGames** (Instituto de Informática, coordenação do
 Prof. Renato Perez Ribas). Todo semestre entram projetos novos; este
-repositório mantém todos eles no ar, publicados na página institucional do INF:
-<https://www.inf.ufrgs.br/~rpribas/superapp/>.
+repositório mantém todos eles no ar, publicados no site do projeto, no INF:
+<https://www.inf.ufrgs.br/lobogames/superapp/>. O resto do site
+(<https://www.inf.ufrgs.br/lobogames/>) está no repositório `lobogames-site`.
 
 ## Como funciona
 
@@ -56,10 +57,11 @@ superapp-lobogames/
 └── .cache/                   (gerado, fora do git) venvs e arquivos temporários
 ```
 
-Publicado, o hub fica assim no servidor:
+Publicado, o hub fica assim no servidor, dentro da página do projeto
+(`/home/www/lobogames/public_html`, onde ficam também as páginas do site):
 
 ```
-public_html/superapp/
+/home/www/lobogames/public_html/superapp/
 ├── index.php, projetos.json, assets/
 ├── projetos/<slug>/          cada projeto
 └── <slug> -> projetos/<slug> link simbólico: o endereço do projeto é
@@ -71,10 +73,16 @@ simbólicos. Por isso os links são criados pelo `publicar.py` (com o comando
 `symlink` do sftp), e os slugs `assets` e `projetos` são recusados pelo
 `construir.py`.
 
-O endereço antigo, `public_html/superapp-lobogames/`, tem só arquivos
-`index.php` que redirecionam (301) o hub e cada projeto da época
-(`superapp-lobogames/projetos/<slug>/`) para o endereço novo. Projetos
-incluídos depois não precisam de redirecionamento.
+Até dezembro de 2026 o hub ficava na página pessoal do Prof. Ribas. Os
+endereços antigos têm só arquivos `index.php` que redirecionam (301) para o
+endereço novo, na conta `rpribas`:
+
+- `public_html/superapp/` (`~rpribas/superapp/`), `superapp/<slug>/` e
+  `superapp/projetos/<slug>/`, para os seis projetos daquela época;
+- `public_html/superapp-lobogames/` e `superapp-lobogames/projetos/<slug>/`, o
+  endereço anterior a esse.
+
+Projetos incluídos depois não precisam de redirecionamento.
 
 ## Requisitos
 
@@ -91,10 +99,12 @@ python tools/publicar.py --simular   # confere a lista de arquivos
 python tools/publicar.py             # envia
 ```
 
-O hub vai para `public_html/superapp/` da conta `rpribas` em
+O hub vai para `/home/www/lobogames/public_html/superapp/` em
 **`html.inf.ufrgs.br`**, o servidor que o site lê, publicado em
-<https://www.inf.ufrgs.br/~rpribas/superapp/> (`--destino`,
-`--usuario`, `--host` e `--chave` mudam isso). Guia do INF:
+<https://www.inf.ufrgs.br/lobogames/superapp/> (`--destino`,
+`--usuario`, `--host` e `--chave` mudam isso). É uma página de projeto: pode
+ser editada por qualquer conta do INF no grupo `lobogames-w` (hoje, a do Prof.
+Ribas, `rpribas`, que é a usada por padrão). Guia do INF:
 <https://www.inf.ufrgs.br/admrede/paginas-web/informacoes/>.
 
 > **Atenção:** `portal.inf.ufrgs.br` é outro servidor. O que for enviado para

@@ -6,9 +6,12 @@
 
 Usa o cliente sftp do OpenSSH (vem com o Windows 10+, Linux e macOS) e a chave
 SSH ~/.ssh/id_lobogames instalada em html.inf.ufrgs.br (veja o README). Os arquivos vão para
-public_html/superapp/, publicado em https://www.inf.ufrgs.br/~rpribas/superapp/;
-a pasta própria evita sobrescrever a página pessoal que já existe em
-public_html/. Arquivos antigos no servidor não são apagados.
+/home/www/lobogames/public_html/superapp/, publicado em
+https://www.inf.ufrgs.br/lobogames/superapp/, dentro do site do projeto
+LoBoGames (repositório lobogames-site), que tem as outras pastas de
+public_html/. Páginas de projeto podem ser editadas por qualquer conta do grupo
+lobogames-w; o padrão é a conta rpribas. Arquivos antigos no servidor não são
+apagados.
 
 Os projetos ficam em superapp/projetos/<slug>/, mas são abertos em
 superapp/<slug>/: para cada um, é criado o link simbólico <slug> -> projetos/<slug>
@@ -47,15 +50,15 @@ def main():
     p.add_argument("--chave", default=str(Path.home() / ".ssh" / "id_lobogames"),
                    help="chave SSH (padrão: ~/.ssh/id_lobogames, se existir)")
     p.add_argument("--usuario", default="rpribas")
-    p.add_argument("--destino", default="public_html/superapp",
-                   help="pasta remota, relativa à home do usuário (padrão: public_html/superapp)")
+    p.add_argument("--destino", default="/home/www/lobogames/public_html/superapp",
+                   help="pasta remota (padrão: /home/www/lobogames/public_html/superapp)")
     p.add_argument("--simular", action="store_true", help="só mostra os comandos")
     args = p.parse_args()
 
     if not (DIST / "index.php").exists():
         sys.exit("dist/ não existe: rode antes python tools/construir.py")
-    destino = args.destino.strip("/")
-    if not destino:
+    destino = args.destino.rstrip("/")
+    if destino.strip("/") in ("", "home/www/lobogames/public_html") or destino.endswith("public_html"):
         sys.exit("--destino vazio: o hub precisa de uma pasta própria")
 
     # O guia do INF exige leitura global nos arquivos e execução nas pastas

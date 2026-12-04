@@ -51,7 +51,7 @@ $total = array_sum(array_map('count', $porSemestre));
 <meta name="theme-color" content="#141018" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="LoBoGames">
+<meta name="apple-mobile-web-app-title" content="SuperApp">
 <style>
   :root {
     --bg: #fbf8f3;
@@ -171,7 +171,7 @@ $total = array_sum(array_map('count', $porSemestre));
     </picture>
     <div>
       <h1>SuperApp LoBo<span>Games</span></h1>
-      <p>Jogos e apps digitais criados por estudantes de graduação da UFRGS no projeto de extensão LoBoGames.</p>
+      <p>Jogos e apps digitais criados por estudantes de graduação da UFRGS no projeto de extensão <a href="../">LoBoGames</a>.</p>
     </div>
   </div>
 </header>
@@ -224,7 +224,7 @@ $total = array_sum(array_map('count', $porSemestre));
 
 <footer>
   <div class="wrap">
-    <p><strong>LoBoGames</strong> · projeto de extensão do Instituto de Informática da UFRGS, coordenado pelo Prof. Renato Perez Ribas.</p>
+    <p><strong><a href="../">LoBoGames</a></strong> · projeto de extensão do Instituto de Informática da UFRGS, coordenado pelo Prof. Renato Perez Ribas.</p>
     <p>Cada jogo é de autoria dos estudantes indicados no cartão. Hub desenvolvido por Gustavo Kremer, doutorando no INF/UFRGS.</p>
   </div>
 </footer>
