@@ -109,7 +109,7 @@ $total = count($lista);
   .hero h1 span { color: var(--orange); }
   .hero p { margin: 10px 0 0; max-width: 46ch; color: var(--muted); font-size: 1.08rem; }
 
-  main { padding-bottom: 48px; }
+  main.wrap { padding-bottom: 72px; }
   .barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 8px 0 18px; }
   .barra p { margin: 0; color: var(--muted); font-size: .95rem; }
   .filtro { display: flex; flex-wrap: wrap; gap: 6px; }
