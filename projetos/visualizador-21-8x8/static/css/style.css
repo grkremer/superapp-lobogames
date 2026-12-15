@@ -408,3 +408,71 @@ body.jogando #mode-switch span:first-child { opacity: 0.55; font-weight: 400; }
   outline: 3px solid #e0b43c;
   outline-offset: -3px;
 }
+
+#load-dialog {
+  width: min(92vw, 440px);
+  max-height: 92vh;
+  padding: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--parchment);
+  font-size: 13px;
+  line-height: 1.5;
+}
+#load-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+#load-dialog h2 { margin: 0; font-family: Georgia, "Iowan Old Style", serif; font-size: 20px; }
+#load-dialog code, #load-text { font-family: ui-monospace, Consolas, monospace; }
+#load-text {
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--parchment);
+  color: var(--bg);
+  font-size: 16px; /* abaixo disso o iOS amplia a página ao focar */
+  resize: vertical;
+}
+#load-error { color: #ffb4a9; }
+#load-error:empty { display: none; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+#btn-view { background: var(--parchment); color: var(--bg); font-weight: 700; }
+#download-menu {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  margin-top: 8px;
+}
+#download-options {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+#download-options[hidden] { display: none; }
+#download-options [role="menuitem"] {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--parchment);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+#download-options [role="menuitem"]:hover,
+#download-options [role="menuitem"]:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+  outline: none;
+}

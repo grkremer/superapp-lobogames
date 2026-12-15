@@ -1,0 +1,12 @@
+[Event "Example Game"]
+[White "Player 1"]
+[Black "Player 2"]
+[Result "*"]
+
+1. e4 {Controla o centro.}
+e5
+2. Nf3 {Desenvolve o cavalo e ataca o peão em e5.}
+Nc6
+3. Bb5 {Início da abertura espanhola.}
+a6
+*

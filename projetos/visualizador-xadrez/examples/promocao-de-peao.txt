@@ -1,0 +1,13 @@
+[Event "Promoção de peão"]
+[SetUp "1"]
+[FEN "4k3/p7/8/8/8/8/4P3/4K3 b - - 0 12"]
+[Result "*"]
+
+12... Kf7 {As pretas afastam o rei da coluna e. A posição começa no lance 12, com as pretas a jogar.}
+13. e4 Kf6
+14. e5+ {O peão dá xeque ao atacar f6.}
+Kf5
+15. e6 {Este é um exemplo de promoção. As pretas poderiam capturar o peão com Kxe6.}
+Kf4
+16. e7 Kf3
+17. e8=Q {Ao chegar à última fileira, o peão é promovido. Neste exemplo, as brancas escolhem uma dama.} *

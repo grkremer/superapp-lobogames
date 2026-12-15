@@ -7,3 +7,6 @@ __pycache__/
 .venv/
 .DS_Store
 Thumbs.db
+
+# vídeo de demonstração do Sistema Suíço (20 MB): não é publicado nem usado pelo app
+projetos/sistema-suico/demonstracao.mp4

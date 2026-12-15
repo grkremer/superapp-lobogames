@@ -1,0 +1,302 @@
+/* LoboClock — estilos. Sem libs. Compatível com dispositivos antigos. */
+
+:root {
+  --green: #6ab04c;
+  --green-dark: #57933d;
+  --green-light: #e5f3dd;
+  --purple: #8b3fd4;
+  --purple-dark: #7431ba;
+  --orange: #f0a030;
+  --bar: #2c2f36;      /* barra de controle escura */
+  --bg: #f7f5f0;       /* off-white */
+  --ink: #2b2b2b;
+  --muted: #6d6d6d;
+  --card: #ffffff;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+/* ---------- telas ---------- */
+.screen { display: none; min-height: 100%; }
+.screen.is-active { display: flex; flex-direction: column; }
+
+/* ---------- botões genéricos ---------- */
+.btn {
+  border: none;
+  border-radius: 12px;
+  padding: 14px 22px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  width: 100%;
+  max-width: 320px;
+}
+.btn:active { transform: translateY(1px); }
+.btn--green  { background: var(--green); }
+.btn--green:active  { background: var(--green-dark); }
+.btn--purple { background: var(--purple); }
+.btn--purple:active { background: var(--purple-dark); }
+
+/* ================= HOME ================= */
+.screen--home {
+  align-items: center;
+  padding: 20px 16px 12px;
+  gap: 8px;
+}
+.home-logos {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.home-logos .logo {
+  height: 56px;
+  width: auto;
+  object-fit: contain;
+}
+.home-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+}
+.mascot {
+  width: 200px;
+  max-width: 60vw;
+  height: auto;
+  filter: drop-shadow(0 6px 16px rgba(0,0,0,.15));
+}
+.home-title {
+  margin: 12px 0 0;
+  font-size: 2.4rem;
+  color: var(--green-dark);
+  letter-spacing: .5px;
+}
+.home-subtitle {
+  margin: 0;
+  color: var(--muted);
+  max-width: 320px;
+}
+.home-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 4px;
+}
+.home-footer { color: var(--muted); font-size: .85rem; padding: 6px 0; }
+
+/* ================= SELEÇÃO ================= */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 12px;
+  background: var(--green);
+  color: #fff;
+}
+.topbar-back {
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 2rem;
+  line-height: 1;
+  padding: 0 6px;
+  cursor: pointer;
+}
+.topbar-title { margin: 0; font-size: 1.25rem; font-weight: 700; }
+
+.cards { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.card {
+  background: var(--card);
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  overflow: hidden;
+}
+.card-head {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+.card-name { font-size: 1.15rem; font-weight: 700; color: var(--ink); }
+.card-desc { font-size: .9rem; color: var(--muted); }
+
+.card-body {
+  display: none;
+  padding: 0 16px 16px;
+  flex-direction: column;
+  gap: 12px;
+}
+.card.is-open .card-body { display: flex; }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: .95rem;
+  color: var(--muted);
+}
+.field input[type="number"], .field select {
+  padding: 10px 12px;
+  font-size: 1.1rem;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  width: 100%;
+  background: #fff;
+}
+.field--check {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.field--check input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+}
+.field-wrap { display: block; }
+.btn--start { align-self: stretch; max-width: none; }
+
+/* campos de lista (Torneio / Personalizado) */
+.listfield { display: flex; flex-direction: column; gap: 8px; }
+.listfield-title { font-weight: 700; font-size: .95rem; color: var(--ink); }
+.listrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px;
+  background: #f4f2ec;
+  border-radius: 10px;
+}
+.listrow .field { flex: 1; min-width: 90px; }
+.listrow-del {
+  border: none;
+  background: #e0574f;
+  color: #fff;
+  width: 34px;
+  height: 40px;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.btn-add {
+  align-self: flex-start;
+  border: 1px dashed var(--green);
+  background: transparent;
+  color: var(--green-dark);
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* ================= RELÓGIO ================= */
+.screen--running { height: 100vh; }
+
+.player {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  background: #fff;
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  border: 6px solid transparent;
+  transition: background .12s, border-color .12s;
+}
+.player--flip { transform: rotate(180deg); }
+.player.is-active { background: var(--green-light); border-color: var(--green); }
+.player.is-loser { background: #f8d7d7; border-color: #c0392b; }
+.player.is-winner { background: var(--green-light); border-color: var(--green); }
+.player.is-winner .player-status { color: var(--green-dark); }
+.player.is-loser .player-status { color: #c0392b; }
+
+.player-name  { font-size: 1.15rem; font-weight: 700; }
+.player-moves { font-size: .95rem; color: var(--muted); }
+.player-time  {
+  font-size: clamp(3.5rem, 18vw, 7rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.player-status { font-size: .95rem; font-weight: 700; color: var(--green-dark); min-height: 1.1em; }
+.player-hint  { font-size: .95rem; color: var(--muted); }
+
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  background: var(--bar);
+  padding: 12px 0;
+}
+.ctrl {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: none;
+  color: #fff;
+  font-size: 1.4rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ctrl:active { transform: translateY(1px); }
+.ctrl--orange { background: var(--orange); }
+.ctrl--green  { background: var(--green); }
+.ctrl--purple { background: var(--purple); font-size: 1rem; }
+.ctrl--dark   { background: #4a4f57; }
+
+/* lado a lado (computador ou botão ⇆): Jogador 2 à esquerda, Jogador 1 à direita */
+.screen--running.is-side { flex-direction: row; }
+.is-side .player--flip { transform: none; }
+
+/* computador (mouse): nunca gira o Jogador 2, todos olham a mesma tela */
+@media (hover: hover) and (pointer: fine) {
+  .player--flip { transform: none; }
+}
+.is-side .player-time { font-size: clamp(3rem, 9vw, 9rem); }
+.is-side .controls { flex-direction: column; padding: 0 12px; }
+
+/* ================= TABLET / LANDSCAPE ================= */
+@media (min-width: 700px) {
+  .home-title { font-size: 3rem; }
+  .home-logos .logo { height: 72px; }
+  .mascot { width: 260px; }
+  .player-time { font-size: clamp(5rem, 14vw, 10rem); }
+  .cards { max-width: 640px; margin: 0 auto; width: 100%; }
+  .ctrl { width: 72px; height: 72px; font-size: 1.7rem; }
+}

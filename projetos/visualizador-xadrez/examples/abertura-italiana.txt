@@ -1,0 +1,10 @@
+[Event "Abertura italiana"]
+[Result "*"]
+
+1. e4 {As brancas ocupam o centro. O avanço também abre caminho para o bispo de f1.}
+e5 {As pretas disputam o centro da mesma forma.}
+2. Nf3 {O cavalo se desenvolve e ataca o peão de e5.}
+Nc6 {O cavalo de c6 defende o peão de e5.}
+3. Bc4 {O bispo aponta para f7, casa defendida apenas pelo rei.}
+Bc5
+4. O-O {Com o roque, as brancas protegem o rei e colocam a torre em f1.} *

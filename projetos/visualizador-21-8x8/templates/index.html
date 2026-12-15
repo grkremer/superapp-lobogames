@@ -23,9 +23,31 @@
         <span>Jogar</span>
       </label>
       <button id="btn-load" class="pill-btn view-only">Carregar partida</button>
-      <a id="btn-sample" class="pill-btn view-only" download>Baixar exemplo</a>
-      <input id="file-load" type="file" accept=".json,application/json" hidden />
+      <div id="download-menu" class="view-only">
+        <button id="btn-download" class="pill-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="download-options">Baixar exemplo &#9662;</button>
+        <div id="download-options" role="menu" hidden>
+          <a id="dl-sample-txt" role="menuitem" download>Partida do livro (.txt)</a>
+          <a id="dl-sample-json" role="menuitem" download>Partida do livro (.json)</a>
+          <button id="dl-template" role="menuitem">Modelo em branco (.txt)</button>
+        </div>
+      </div>
     </header>
+
+    <dialog id="load-dialog" aria-labelledby="load-title">
+      <h2 id="load-title"></h2>
+      <p>Um lance por linha, com as casas em ordem (ex.: <code>d4</code>).<br />
+        1 casa = colocar peça; 2 = origem e destino; mais = flecha ou saltos.<br />
+        Separe com espaço ou <code>-</code>. Comentário opcional depois de <code>#</code>.</p>
+      <p>Exemplo: <code>c1 c4 h4&nbsp; # amazona anda e atira</code></p>
+      <textarea id="load-text" aria-label="Lances da partida" rows="10" spellcheck="false" autocapitalize="off"></textarea>
+      <p id="load-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="btn-file" class="pill-btn">Abrir arquivo</button>
+        <button id="btn-cancel" class="pill-btn">Cancelar</button>
+        <button id="btn-view" class="pill-btn">Ver partida</button>
+      </div>
+      <input id="file-load" type="file" accept=".txt,.json,text/plain,application/json" hidden />
+    </dialog>
 
     <div id="source-switch" class="view-only" role="group" aria-label="Origem da partida">
       <button id="src-livro" class="pill-btn">Livro</button>

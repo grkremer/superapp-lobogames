@@ -281,7 +281,7 @@ boardEl.addEventListener("click", (e) => {
 
 modeToggle.addEventListener("change", () => setMode(modeToggle.checked));
 
-const STORE = "partida:"; // localStorage: texto do JSON enviado, por jogo
+const STORE = "partida:"; // localStorage: partida enviada (JSON ou texto), por jogo
 const srcLivro = document.getElementById("src-livro");
 const srcMine = document.getElementById("src-mine");
 const srcRemove = document.getElementById("src-remove");
@@ -312,10 +312,14 @@ async function loadGame(gameId) {
   showGame(game, "livro");
 }
 
-async function postReplay(text) {
-  const res = await fetch("/api/replay", {
+const isJson = (text) => text.trim().startsWith("{");
+
+// `gameId` vale para partida em texto sem a linha "jogo:"
+async function postReplay(text, gameId) {
+  const json = isJson(text);
+  const res = await fetch(json ? "/api/replay" : `/api/replay?game=${gameId}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": json ? "application/json" : "text/plain; charset=utf-8" },
     body: text,
   });
   const data = await res.json();
@@ -325,7 +329,7 @@ async function postReplay(text) {
 
 async function loadMine(gameId, text) {
   const mine = ++epoch;
-  const game = await postReplay(text);
+  const game = await postReplay(text, gameId);
   if (mine === epoch) showGame(game, "mine");
 }
 
@@ -341,7 +345,8 @@ function showGame(game, from) {
   live = null;
   boardEl.classList.remove("playing");
   modeSwitchEl.hidden = !game.playable;
-  document.getElementById("btn-sample").href = `/api/games/${gameId}/exemplo.json`;
+  document.getElementById("dl-sample-txt").href = `/api/games/${gameId}/exemplo.txt`;
+  document.getElementById("dl-sample-json").href = `/api/games/${gameId}/exemplo.json`;
 
   nameEl.textContent = currentGame.name;
   subtitleEl.textContent = currentGame.subtitle;
@@ -403,6 +408,7 @@ btnPlay.addEventListener("click", () => {
 });
 
 document.addEventListener("keydown", (e) => {
+  if (loadDialog.open) return; // as setas movem o cursor na caixa
   if (e.key === "ArrowLeft") btnPrev.click();
   else if (e.key === "ArrowRight") btnNext.click();
 });
@@ -412,29 +418,106 @@ selectorEl.addEventListener("click", (e) => {
   if (btn) loadGame(btn.dataset.gameId);
 });
 
+const loadDialog = document.getElementById("load-dialog");
+const loadTextEl = document.getElementById("load-text");
+const loadErrorEl = document.getElementById("load-error");
 const fileLoadEl = document.getElementById("file-load");
-document.getElementById("btn-load").addEventListener("click", () => fileLoadEl.click());
+
+document.getElementById("btn-load").addEventListener("click", () => {
+  stopAutoplay();
+  document.getElementById("load-title").textContent = `Sua partida — ${currentGame.name}`;
+  loadErrorEl.textContent = "";
+  loadDialog.showModal();
+});
+document.getElementById("btn-cancel").addEventListener("click", () => loadDialog.close());
+document.getElementById("btn-file").addEventListener("click", () => fileLoadEl.click());
+
 fileLoadEl.addEventListener("change", async () => {
   const file = fileLoadEl.files[0];
   fileLoadEl.value = "";
   if (!file) return;
+  loadErrorEl.textContent = "";
+  if (file.size > 1_000_000) {
+    loadErrorEl.textContent = "arquivo maior que 1 MB";
+    return;
+  }
+  const bytes = await file.arrayBuffer();
   try {
-    const text = await file.text();
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      throw new Error("o arquivo não é um JSON válido");
-    }
-    const target = data && data.game;
-    if (target && target !== currentGame.id && !confirm(`Este arquivo é da partida de "${target}", não do jogo aberto. Abrir esse jogo?`)) return;
-    const game = await postReplay(text);
+    loadTextEl.value = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    loadTextEl.value = new TextDecoder("windows-1252").decode(bytes); // "ANSI" do Bloco de Notas
+  }
+});
+
+// jogo que a partida declara, se declarar
+function declaredGame(text) {
+  if (!isJson(text)) return text.match(/^\s*jogo\s*:\s*([\w-]+)/im)?.[1].toLowerCase();
+  try {
+    return JSON.parse(text).game;
+  } catch {
+    throw new Error("o JSON não é válido");
+  }
+}
+
+document.getElementById("btn-view").addEventListener("click", async () => {
+  const text = loadTextEl.value;
+  loadErrorEl.textContent = "";
+  try {
+    const target = declaredGame(text);
+    if (target && target !== currentGame.id && !confirm(`Esta partida é de "${target}", não do jogo aberto. Abrir esse jogo?`)) return;
+    const game = await postReplay(text, currentGame.id);
+    if (!loadDialog.open) return; // cancelado enquanto o servidor respondia
     ++epoch;
     store(game.id, text);
+    loadDialog.close();
     showGame(game, "mine");
   } catch (err) {
-    alert(`Não foi possível carregar a partida: ${err.message}`);
+    loadErrorEl.textContent = `Não foi possível carregar a partida: ${err.message}`;
   }
+});
+
+const downloadBtn = document.getElementById("btn-download");
+const downloadOptions = document.getElementById("download-options");
+
+function setDownloadMenu(open) {
+  downloadOptions.hidden = !open;
+  downloadBtn.setAttribute("aria-expanded", String(open));
+  if (open) downloadOptions.querySelector("[role=menuitem]").focus();
+}
+
+downloadBtn.addEventListener("click", () => setDownloadMenu(downloadOptions.hidden));
+downloadOptions.addEventListener("click", () => setDownloadMenu(false));
+document.addEventListener("click", (e) => {
+  if (!downloadOptions.hidden && !e.target.closest("#download-menu")) setDownloadMenu(false);
+});
+document.getElementById("download-menu").addEventListener("keydown", (e) => {
+  if (downloadOptions.hidden) return;
+  const items = [...downloadOptions.querySelectorAll("[role=menuitem]")];
+  const i = items.indexOf(document.activeElement);
+  if (e.key === "Escape") {
+    setDownloadMenu(false);
+    downloadBtn.focus();
+  } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    const step = e.key === "ArrowDown" ? 1 : -1;
+    items[(i + step + items.length) % items.length].focus();
+  }
+});
+
+document.getElementById("dl-template").addEventListener("click", () => {
+  const template = [
+    `jogo: ${currentGame.id}`,
+    "# Um lance por linha, com as casas em ordem (ex.: d4).",
+    "# 1 casa = colocar peça; 2 = origem e destino; mais = flecha ou saltos.",
+    "# Separe com espaço ou -. Comentário opcional depois de #.",
+    "# Escreva os lances abaixo:",
+    "",
+  ].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([template], { type: "text/plain" }));
+  a.download = `modelo-${currentGame.id}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
 });
 
 loadGame(window.DEFAULT_GAME_ID);

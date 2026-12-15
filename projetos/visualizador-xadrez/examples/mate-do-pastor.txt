@@ -1,0 +1,9 @@
+[Event "Mate do pastor"]
+[Result "1-0"]
+
+1. e4 e5
+2. Bc4 {O bispo branco já mira f7.}
+Nc6
+3. Qh5 {A dama também ataca f7. Observe como as duas peças cooperam.}
+Nf6 {O cavalo ataca a dama, mas não impede a captura em f7.}
+4. Qxf7# {A dama dá mate. O bispo de c4 protege f7, então o rei não pode capturá-la.} 1-0

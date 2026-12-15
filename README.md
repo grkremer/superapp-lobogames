@@ -48,7 +48,8 @@ superapp-lobogames/
 │   ├── construir.py          monta dist/, a pasta publicada
 │   ├── publicar.py           envia dist/ ao servidor do INF por SFTP
 │   ├── icones.py             gera os ícones da tela inicial a partir dos logos
-│   ├── remendos/             ajustes aplicados só na cópia publicada (dist/)
+│   ├── remendos/             ajustes no código (antes do build) ou na cópia publicada
+│   ├── travas/               package-lock.json dos projetos npm (builds iguais)
 │   └── flask_pyodide/        adaptador que roda apps Flask no navegador
 │       ├── prerender.py      gera a página e as rotas GET fixas (no build)
 │       ├── runtime.py        atende as requisições dentro do Pyodide
@@ -87,7 +88,13 @@ Projetos incluídos depois não precisam de redirecionamento.
 ## Requisitos
 
 Python 3.10 ou mais novo, git e o cliente `sftp` do OpenSSH (já vem no
-Windows 10+, Linux e macOS). Nada precisa ser instalado no servidor além de PHP.
+Windows 10+, Linux e macOS). Para projetos do tipo `npm`, também o Node.js
+(22 ou mais novo). Nada precisa ser instalado no servidor além de PHP.
+
+No Git Bash do Windows, caminhos começados por `/` em argumentos viram caminhos
+do Windows (`/home/...` vira `C:/Program Files/Git/home/...`). Para passar um
+`--destino` absoluto ao `publicar.py`, use `MSYS_NO_PATHCONV=1 python tools/publicar.py ...`
+(ou rode no PowerShell).
 
 ## Tarefas comuns
 
@@ -160,7 +167,8 @@ Campos:
 | Campo | Para quê |
 |-------|----------|
 | `slug` | nome da pasta em `projetos/` e no endereço do projeto |
-| `titulo`, `descricao`, `autores`, `semestre`, `tags` | o que aparece no cartão do hub |
+| `titulo`, `descricao`, `autores`, `semestre` | o que aparece no cartão do hub (a descrição mostra até 3 linhas, com "Leia mais"; o semestre vira etiqueta e filtro) |
+| `tags` | opcional; hoje não aparecem no cartão |
 | `nome_curto` | nome embaixo do ícone na tela inicial do celular (até uns 12 caracteres; padrão: `titulo`) |
 | `logo` | ícone do cartão (ex.: `assets/projetos/<slug>.svg`, quadrado); também é a base do ícone da tela inicial |
 | `icone` | opcional: outra imagem, cor de fundo ou escala para o ícone da tela inicial (veja `tools/icones.py`) |
@@ -169,7 +177,8 @@ Campos:
 | `branch` | branch acompanhada por `importar.py` (padrão: a branch padrão do repositório) |
 | `pasta` | traz só esta pasta do repositório (ex.: `web/www`, quando o site pronto fica numa subpasta) |
 | `commit` | versão publicada; preenchido por `importar.py` |
-| `tipo` | `estatico` (HTML/CSS/JS) ou `flask` |
+| `tipo` | `estatico` (HTML/CSS/JS), `flask` ou `npm` (projeto com build: Vite, React...) |
+| `npm` | só para `tipo: npm`: `saida` (pasta gerada pelo build, padrão `dist`) e `script` (padrão `build`) |
 | `nao_publicar` | arquivos/pastas do repositório que não vão para o servidor (testes, ferramentas, slides...) |
 | `origem` | só para projeto sem `repositorio`: de onde veio o código |
 | `caminhos_da_raiz` | prefixos de caminhos absolutos (ex.: `"/_expo/"`) que o build deixa relativos, para apps exportados para a raiz de um site |
@@ -203,6 +212,26 @@ original precisa aparecer exatamente uma vez; se o aluno mandar um build novo,
 o build para e avisa, em vez de publicar sem o ajuste. O do relógio
 (`tools/remendos/relogio-xadrez.py`) liga o layout de celular que o build web
 tinha desligado e faz as fontes acompanharem o tamanho da tela.
+
+### Projeto com build (npm)
+
+Projetos em React, Vite e afins (`"tipo": "npm"`) são compilados pelo
+`construir.py` numa cópia em `.cache/npm-<slug>/`, e só a pasta gerada
+(`dist/`) é publicada. Duas coisas costumam ser necessárias:
+
+- **Versões fixas.** Muitos projetos não versionam o `package-lock.json`, e
+  então cada build baixaria versões diferentes das dependências. No primeiro
+  build, o hub grava a trava em `tools/travas/<slug>.package-lock.json`, que
+  entra no commit; dali em diante o build usa `npm ci` com ela e sai sempre
+  igual. Ao atualizar o projeto, se o `npm ci` reclamar que o `package.json`
+  mudou, apague a trava e construa de novo para gerar outra.
+- **Rodar numa subpasta.** Apps feitos para a raiz de um site (`base` padrão do
+  Vite, roteador com o endereço inteiro) quebram em `superapp/<slug>/`. A lista
+  `FONTE` de `tools/remendos/<slug>.py` faz trocas no código antes do build,
+  sem mexer no repositório do aluno. O do Tabuleiro Livre
+  (`tools/remendos/tabuleiro-livre.py`) põe `base: './'` no Vite e troca o
+  roteador por um com `#` nos endereços. O ideal é o próprio projeto fazer
+  isso; aí o remendo pode sair.
 
 ### Adicionar à tela inicial
 
@@ -281,6 +310,9 @@ para `<slug>/`) só funcionam no servidor; abra os projetos por
 | [Sistema Suíço — Gerenciador de Torneios](https://github.com/kekobreyer/Sistema_Suico) | Erico Breyer | 2026/2 | estático |
 | Relógio para Jogos (sem repositório; build web do Expo) | Matheus Damasceno de Lima | 2026/1 | estático |
 | LoBoGames Classic (minimax) (repositório privado, branch `webapp-port`, pasta `web/www`) | Marco Antônio Vieira | 2022/2 | estático |
+| [Visualizador de Partidas de Xadrez](https://github.com/pedromews/chess-viewer) | pedromews | 2026/2 | estático |
+| [LoboClock](https://github.com/jfhmunhoz/loboclock-web) (versão web do app Android de Matheus dos Anjos) | João Francisco Hirtenkauf Munhoz | 2026/2 | estático |
+| [Tabuleiro Livre](https://github.com/nikname22/tabuleiro-livre) | Nikolas Cunha Chemale | 2026/2 | npm (Vite + React) |
 
 ## Créditos
 

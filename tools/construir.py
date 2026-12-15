@@ -17,6 +17,8 @@ corrigir um build sem código-fonte, por exemplo). Projetos "flask" passam a rod
   - o código Python vai em lobohub/app.zip, e os pacotes puros (Flask, Werkzeug,
     Jinja...) em lobohub/wheels/, para o Pyodide carregar;
   - lobohub/flask-shim.js responde às chamadas do app no navegador.
+Projetos "npm" (Vite, React...) são compilados com o Node numa cópia em
+.cache/ (veja construir_npm), e só a pasta gerada é publicada.
 Todo projeto ganha lobohub/app.webmanifest e os ícones de assets/icones/
 (gerados por tools/icones.py), e as páginas dele ganham as tags que fazem o
 "Adicionar à tela inicial" do celular instalar o app com nome e ícone próprios.
@@ -42,6 +44,7 @@ DIST = RAIZ / "dist"
 CACHE = RAIZ / ".cache"
 FLASK_PYODIDE = RAIZ / "tools" / "flask_pyodide"
 REMENDOS = RAIZ / "tools" / "remendos"
+TRAVAS = RAIZ / "tools" / "travas"
 ICONES = RAIZ / "assets" / "icones"
 
 PYODIDE_VERSAO = "314.0.7"  # Python 3.14
@@ -120,14 +123,16 @@ def gravar(arq: Path, texto: str):
         f.write(texto)
 
 
-def remendar(slug: str, saida: Path) -> int:
-    """Aplica as trocas de tools/remendos/<slug>.py (lista TROCAS de
-    (padrão de arquivo, texto original, texto novo)). Cada texto original tem
-    de aparecer exatamente uma vez: se o projeto mudar, o build para."""
+def remendar(slug: str, saida: Path, lista: str = "TROCAS") -> int:
+    """Aplica as trocas de tools/remendos/<slug>.py: a lista TROCAS vale para a
+    cópia publicada; FONTE, para o código copiado antes do build (projetos
+    "npm"). Cada item é (padrão de arquivo, texto original, texto novo), e cada
+    texto original tem de aparecer exatamente uma vez: se o projeto mudar, o
+    build para."""
     arq = REMENDOS / f"{slug}.py"
     if not arq.exists():
         return 0
-    trocas = runpy.run_path(str(arq))["TROCAS"]
+    trocas = runpy.run_path(str(arq)).get(lista, [])
     for padrao, antigo, novo in trocas:
         achados = [(a, ler(a)) for a in sorted(saida.glob(padrao))]
         achados = [(a, texto) for a, texto in achados if antigo in texto]
@@ -137,6 +142,51 @@ def remendar(slug: str, saida: Path) -> int:
         a, texto = achados[0]
         gravar(a, texto.replace(antigo, novo))
     return len(trocas)
+
+
+def construir_npm(pr: dict, fonte: Path, saida: Path):
+    """Compila um projeto Node (Vite, React...) e copia a pasta gerada.
+
+    O build roda numa cópia em .cache/npm-<slug>/, com as trocas FONTE de
+    tools/remendos/<slug>.py. As versões exatas das dependências ficam em
+    tools/travas/<slug>.package-lock.json, no repositório do hub: com ela o
+    build usa `npm ci` e sai sempre igual; sem ela (primeiro build), usa
+    `npm install` e grava a trava, que deve entrar no commit.
+    """
+    cfg = pr.get("npm", {})
+    npm = shutil.which("npm")
+    if not npm:
+        raise SystemExit("npm não encontrado: instale o Node.js (https://nodejs.org) para construir " + pr["slug"])
+    trabalho = CACHE / f"npm-{pr['slug']}"
+    if trabalho.exists():  # mantém node_modules entre builds
+        for item in trabalho.iterdir():
+            if item.name != "node_modules":
+                shutil.rmtree(item) if item.is_dir() else item.unlink()
+    copiar(fonte, trabalho, NUNCA_PUBLICAR + ["node_modules", "dist", "package-lock.json"])
+    if n := remendar(pr["slug"], trabalho, "FONTE"):
+        print(f"  {n} trocas no código antes do build (FONTE de tools/remendos/{pr['slug']}.py)")
+
+    trava = TRAVAS / f"{pr['slug']}.package-lock.json"
+    marca = trabalho / "node_modules" / ".lobohub-trava"
+    if trava.exists():
+        shutil.copy2(trava, trabalho / "package-lock.json")
+        assinatura = hashlib.sha256(trava.read_bytes()).hexdigest()
+        if not marca.exists() or marca.read_text() != assinatura:
+            print("  npm ci")
+            rodar(npm, "ci", "--no-audit", "--no-fund", cwd=trabalho)
+            marca.write_text(assinatura)
+    else:
+        print("  npm install (sem trava ainda)")
+        rodar(npm, "install", "--no-audit", "--no-fund", cwd=trabalho)
+        TRAVAS.mkdir(exist_ok=True)
+        shutil.copy2(trabalho / "package-lock.json", trava)
+        marca.write_text(hashlib.sha256(trava.read_bytes()).hexdigest())
+        print(f"  trava gravada em {trava.relative_to(RAIZ)}: faça commit dela")
+    print(f"  npm run {cfg.get('script', 'build')}")
+    rodar(npm, "run", cfg.get("script", "build"), cwd=trabalho)
+    gerado = trabalho / cfg.get("saida", "dist")
+    n = copiar(gerado, saida, NUNCA_PUBLICAR + pr.get("nao_publicar", []))
+    print(f"  {n} arquivos de {cfg.get('saida', 'dist')}/")
 
 
 def instalavel(pr: dict, saida: Path):
@@ -347,6 +397,8 @@ def main():
                 print(f"  caminhos da raiz relativizados em {relativizar(saida, pr['caminhos_da_raiz'])} arquivos")
         elif pr["tipo"] == "flask":
             construir_flask(pr, fonte, saida)
+        elif pr["tipo"] == "npm":
+            construir_npm(pr, fonte, saida)
         else:
             raise SystemExit(f"tipo desconhecido: {pr['tipo']}")
         if remendos := remendar(pr["slug"], saida):

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#b9864f">
+    <title>Visualizador de xadrez | LoBoGames</title>
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <header class="site-bar">
+        <div class="site-bar-inner">
+            <a class="site-brand" href="https://www.inf.ufrgs.br/lobogames/">LoBoGames</a>
+            <nav aria-label="LoBoGames">
+                <a class="games-link" href="https://www.inf.ufrgs.br/lobogames/jogos/">Jogos</a>
+                <a class="games-link" href="https://www.inf.ufrgs.br/lobogames/publicacoes/">Publicações</a>
+            </nav>
+        </div>
+    </header>
+    <main class="app">
+        <header class="viewer-heading">
+            <div class="viewer-heading-inner">
+                <img src="assets/pieces/cburnett/wN.svg" width="56" height="56" alt="">
+                <div>
+                    <h1>Visualizador de xadrez</h1>
+                    <p>O visualizador de xadrez é uma ferramenta para rever e estudar partidas.
+                        Você pode carregar um arquivo .pgn ou .txt com os lances em formato PGN, ou colar o texto diretamente no visualizador.
+                        Acompanhe cada partida lance a lance, no seu ritmo, e leia os comentários de cada jogada quando houver.</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="viewer">
+            <section class="board-column" aria-label="Tabuleiro">
+                <div class="board" id="board" aria-label="Tabuleiro de xadrez"></div>
+
+            </section>
+
+            <aside class="game-panel" aria-label="Controles e detalhes da partida">
+                <section class="panel-section controls-section" aria-label="Reprodução da partida">
+                    <nav class="navigation" aria-label="Navegação da partida">
+                        <button id="first-move" type="button" aria-label="Ir para o início" disabled>&#x23EE;</button>
+                        <button id="previous-move" type="button" aria-label="Voltar um lance" disabled>&#x25C0;</button>
+                        <output id="move-counter" aria-live="polite">0 / 0</output>
+                        <button id="next-move" type="button" aria-label="Avançar um lance" disabled>&#x25B6;</button>
+                        <button id="last-move" type="button" aria-label="Ir para o final" disabled>&#x23ED;</button>
+                    </nav>
+                    <div class="playback" aria-label="Reprodução automática">
+                        <button id="playback-toggle" type="button" disabled>
+                            <span aria-hidden="true">&#x25B6;</span> Reproduzir
+                        </button>
+                        <label for="playback-speed">Velocidade</label>
+                        <select id="playback-speed">
+                            <option value="2000">0,5x</option>
+                            <option value="1000" selected>1x</option>
+                            <option value="667">1,5x</option>
+                            <option value="500">2x</option>
+                        </select>
+                    </div>
+                </section>
+                <section class="panel-section comment-section" aria-labelledby="comment-title">
+                    <h2 id="comment-title">Comentário</h2>
+                    <p class="comment" id="comment-text" aria-live="polite" tabindex="0"></p>
+                </section>
+                <section class="panel-section load-section" aria-labelledby="load-title">
+                    <h2 id="load-title">Carregar partida</h2>
+                    <input
+                        class="file-input"
+                        id="game-file"
+                        type="file"
+                        accept=".pgn,.txt,text/plain,application/x-chess-pgn"
+                        aria-describedby="file-status"
+                    >
+                    <label class="file-label" for="game-file">Escolher arquivo</label>
+                    <button class="file-label" id="load-example" type="button">Ver exemplo</button>
+                    <button class="file-label" id="open-text-import" type="button" aria-haspopup="dialog">Colar partida</button>
+                    <p class="file-status" id="file-status" role="status"></p>
+                </section>
+
+                <section class="panel-section match-section" aria-labelledby="moves-title">
+                    <h2 id="moves-title">Partida</h2>
+                    <div class="move-list" id="move-list" tabindex="0"></div>
+                </section>
+
+            </aside>
+        </div>
+    </main>
+
+    <div class="text-import-overlay" id="text-import-overlay" hidden>
+        <section class="text-import" role="dialog" aria-modal="true" aria-labelledby="text-import-title">
+            <h2 id="text-import-title">Colar partida</h2>
+            <form id="text-form">
+                <label for="game-text">Lances em PGN, com comentários entre chaves</label>
+                <div class="text-examples" role="group" aria-label="Preencher com um exemplo">
+                    <button type="button" data-example="abertura-italiana">Abertura italiana</button>
+                    <button type="button" data-example="mate-do-pastor">Mate do pastor</button>
+                    <button type="button" data-example="promocao-de-peao">Promoção de peão</button>
+                </div>
+                <textarea id="game-text" rows="6" spellcheck="false" required></textarea>
+                <button type="submit">Carregar partida</button>
+                <button id="cancel-text-import" type="button">Cancelar</button>
+                <p id="text-status" role="status"></p>
+            </form>
+        </section>
+    </div>
+
+    <script id="example-pgn" type="application/x-chess-pgn">
+[Event "Example Game"]
+[White "Player 1"]
+[Black "Player 2"]
+[Result "*"]
+
+1. e4 {Controla o centro.}
+e5
+2. Nf3 {Desenvolve o cavalo e ataca o peão em e5.}
+Nc6
+3. Bb5 {Início da abertura espanhola.}
+a6
+*
+    </script>
+    <script src="vendor/chess.js/chess.js"></script>
+    <script src="js/text-examples.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

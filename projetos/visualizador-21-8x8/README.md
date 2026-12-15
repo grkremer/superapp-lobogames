@@ -18,6 +18,7 @@ visualizador_jogos/
 │   ├── board.py                  #   coordenadas do tabuleiro 8x8
 │   ├── move.py                   #   jogada + motor genérico (apply_move/build_history)
 │   ├── play.py                   #   valida um lance pelas regras e calcula o próximo estado
+│   ├── notation.py               #   lê uma partida escrita em texto
 │   ├── replay.py                 #   reproduz uma partida real (lista de lances) com as regras
 │   └── games/
 │       ├── game.py               #   Game, Rules (plays/status) e History
@@ -146,9 +147,11 @@ Jogada sem `actions` = passar a vez. Os construtores `move()`, `place()`,
 | `GET /` | página do visualizador |
 | `GET /api/games` | lista `[{id, name, subtitle}]` |
 | `GET /api/games/<id>` | jogo completo: `id`, `name`, `subtitle`, `objective`, `playerGoal`, `playable`, `moves` (cada uma com `player`, `comment`, `status`, `actions` e `path`) e `history` (posição inicial + posição após cada jogada); 404 se o id não existir |
+| `GET /api/games/<id>/exemplo.json` | partida do livro como arquivo, no formato aceito por Carregar partida |
+| `GET /api/games/<id>/exemplo.txt` | a mesma partida, em texto |
 | `GET /api/games/<id>/start` | estado inicial do modo Jogar: `pieces`, `player`, `history`, `plays` (caminhos legais); 404 se o jogo não for jogável |
 | `POST /api/games/<id>/play` | recebe `{pieces, player, history, path}` e devolve o próximo estado (`pieces`, `player`, `history`, `status`, `over`, `actions`, `plays`); 400 para lance ou estado inválido |
-| `POST /api/replay` | recebe `{game, moves: [{path, comment?}]}` e devolve a partida como `GET /api/games/<id>`; 400 com `error` se um lance for ilegal |
+| `POST /api/replay` | recebe `{game, moves: [{path, comment?}]}` em JSON, ou a partida em `text/plain` (`?game=<id>` se faltar a linha `jogo:`), e devolve a partida como `GET /api/games/<id>`; 400 com `error` se um lance for ilegal |
 
 ## Rodando localmente
 
@@ -177,22 +180,38 @@ node --test tests/timeline.test.mjs      # passos de animação (Node 18+)
 
 ## Visualizando uma partida sua
 
-O formato é o mesmo de `partidas/livro/`. Qualquer um dos 21 jogos pode mostrar uma partida real. Copie
-[`partidas/modelo.json`](partidas/modelo.json), troque `game` pelo id do jogo
-(`ligue4`, `othello`, `rastros`... os mesmos de `/api/games`) e liste os lances
-em ordem. Cada lance é o `path`, a sequência de casas do lance: 1 casa =
-colocar, 2 = mover (origem e destino), mais = flecha ou saltos em cadeia. O
-jogador 1 começa, os turnos alternam sozinhos e `comment` é opcional.
+Qualquer um dos 21 jogos pode mostrar uma partida real. No site, clique em
+**Carregar partida**, digite ou cole os lances na caixa (ou use **Abrir
+arquivo** com um `.txt` ou `.json`) e clique em **Ver partida**.
 
-No site, clique em **Carregar partida** e escolha o arquivo. O servidor valida
-cada lance com as regras do jogo e responde 400 com o número do lance ilegal.
-Limites: 1 MB por arquivo, 500 lances e 2000 caracteres por comentário. Se o
-campo `game` for de outro jogo que o aberto, o site pergunta se deve abrir esse jogo.
+Em texto, é um lance por linha:
+
+```
+jogo: amazonas
+c1 c4 h4   # comentário opcional
+h6-h5-d5
+```
+
+Cada lance é a sequência de casas, separadas por espaço, `-`, `x` ou `→`: 1 casa
+= colocar, 2 = mover (origem e destino), mais = flecha ou saltos em cadeia. O
+texto depois de `#` é o comentário; numeração no começo da linha (`1.`) é
+ignorada. A linha `jogo:` usa os ids de `/api/games`; sem ela vale o jogo aberto.
+**Baixar exemplo** abre um menu com a partida do livro em `.txt` ou `.json` e
+um modelo em branco em `.txt`, todos do jogo aberto.
+
+Em JSON, o formato é o mesmo de `partidas/livro/` (veja
+[`partidas/modelo.json`](partidas/modelo.json)): `game` e a lista `moves`, com
+`path` e `comment` opcional.
+
+O jogador 1 começa e os turnos alternam sozinhos. O servidor valida cada lance
+com as regras do jogo e responde 400 indicando o lance ilegal (e a linha, no
+texto). Limites: 1 MB, 500 lances e 2000 caracteres por comentário. Se a partida
+declarar um jogo diferente do aberto, o site pergunta se deve abrir esse jogo.
 
 Cada jogo mostra os botões **Livro** e **Minha partida** acima do tabuleiro. A
 partida enviada fica guardada no `localStorage` do navegador (uma por jogo) e é
 revalidada pelo servidor a cada abertura; o **✕** a remove. O servidor não
-guarda nada: `POST /api/replay` com o mesmo JSON devolve a partida no formato de
+guarda nada: `POST /api/replay` devolve a partida no formato de
 `GET /api/games/<id>`.
 
 ## Adicionando um novo jogo

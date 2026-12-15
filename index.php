@@ -2,8 +2,9 @@
 declare(strict_types=1);
 
 /*
- * Hub LoBoGames: lista os projetos de projetos.json, do semestre mais recente
- * para o mais antigo. Cada projeto fica em projetos/<slug>/ e é aberto em
+ * Hub LoBoGames: lista os projetos de projetos.json numa grade só, do semestre
+ * mais recente para o mais antigo (o semestre aparece em cada cartão e num
+ * filtro no topo). Cada projeto fica em projetos/<slug>/ e é aberto em
  * <slug>/, um link simbólico criado por tools/publicar.py.
  * Para incluir um projeto, veja o README.md do repositório superapp-lobogames.
  */
@@ -27,15 +28,19 @@ try {
     $erro = 'Não foi possível ler a lista de projetos.';
 }
 
-$porSemestre = [];
-foreach ($projetos as $p) {
+$lista = [];
+foreach ($projetos as $i => $p) {
     if (!is_dir(__DIR__ . '/projetos/' . basename((string) $p['slug']))) {
         continue; // ainda não publicado
     }
-    $porSemestre[(string) ($p['semestre'] ?? '—')][] = $p;
+    $p['_ordem'] = $i;
+    $lista[] = $p;
 }
-krsort($porSemestre, SORT_NATURAL);
-$total = array_sum(array_map('count', $porSemestre));
+// semestre mais recente primeiro; no mesmo semestre, o incluído por último primeiro
+usort($lista, fn($a, $b) => strnatcmp((string) ($b['semestre'] ?? ''), (string) ($a['semestre'] ?? ''))
+    ?: $b['_ordem'] <=> $a['_ordem']);
+$semestres = array_values(array_unique(array_map(fn($p) => (string) ($p['semestre'] ?? '—'), $lista)));
+$total = count($lista);
 ?>
 <!doctype html>
 <html lang="pt-BR">
@@ -52,6 +57,7 @@ $total = array_sum(array_map('count', $porSemestre));
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SuperApp">
+<script>document.documentElement.classList.add('js');</script>
 <style>
   :root {
     --bg: #fbf8f3;
@@ -104,48 +110,60 @@ $total = array_sum(array_map('count', $porSemestre));
   .hero p { margin: 10px 0 0; max-width: 46ch; color: var(--muted); font-size: 1.08rem; }
 
   main { padding-bottom: 48px; }
-  h2.semestre {
-    display: flex; align-items: center; gap: 12px;
-    margin: 32px 0 16px;
-    font-size: .95rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
-    color: var(--muted);
+  .barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 8px 0 18px; }
+  .barra p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .filtro { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filtro button {
+    font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer;
+    padding: 4px 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
   }
-  h2.semestre::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .filtro button:hover { border-color: var(--purple); }
+  .filtro button[aria-pressed="true"] { background: var(--purple); border-color: var(--purple); color: var(--surface); }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
   .card {
     position: relative;
     display: flex; flex-direction: column;
-    padding: 20px 20px 16px;
+    padding: 18px 18px 14px;
     background: var(--surface);
     border: 1px solid var(--line);
-    border-top: 4px solid var(--purple);
-    border-radius: 14px;
+    border-radius: 16px;
     box-shadow: var(--shadow);
-    transition: transform .15s ease, box-shadow .15s ease;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
   }
-  .card:nth-child(3n+2) { border-top-color: var(--orange); }
-  .card:nth-child(3n+3) { border-top-color: var(--cyan); }
-  .card:hover { transform: translateY(-2px); }
-  .card .topo { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
-  .card .logo { width: 56px; height: 56px; flex: none; border-radius: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
-  .card h3 { margin: 0 0 2px; font-size: 1.15rem; line-height: 1.3; }
+  .card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--purple) 45%, var(--line)); }
+  .card[hidden] { display: none; }
+  .card .topo { display: flex; align-items: center; gap: 14px; margin: 0 0 10px; }
+  .card .logo { width: 64px; height: 64px; flex: none; border-radius: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, .2); }
+  .card h3 { margin: 0 0 3px; font-size: 1.12rem; line-height: 1.25; }
   .card h3 a { color: var(--ink); text-decoration: none; }
-  .card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
-  .card .autores { margin: 0; font-size: .9rem; color: var(--muted); }
-  .card .desc { margin: 0 0 14px; font-size: .95rem; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
-  .tags li {
-    padding: 2px 10px; border-radius: 999px;
-    background: var(--purple-soft); color: var(--purple);
-    font-size: .78rem; font-weight: 600;
+  .card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+  .card .autores { margin: 0; font-size: .88rem; color: var(--muted); line-height: 1.4; }
+  .semestre {
+    display: inline-block; margin-left: 4px; padding: 0 8px; border-radius: 999px;
+    background: var(--purple-soft); color: var(--purple); font-size: .78rem; font-weight: 700; white-space: nowrap;
   }
+  .card .desc { margin: 0; font-size: .94rem; color: var(--ink); }
+  .js .card .desc:not(.aberta) {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+  }
+  .mais {
+    position: relative; z-index: 1; align-self: flex-start;
+    margin: 4px 0 0; padding: 2px 0; border: 0; background: none; cursor: pointer;
+    font: inherit; font-size: .88rem; font-weight: 600; color: var(--purple);
+  }
+  .mais[hidden] { display: none; }
   .card .rodape {
     display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line);
+    margin-top: auto; padding-top: 12px;
     font-size: .88rem;
   }
-  .card .abrir { font-weight: 700; color: var(--purple); }
+  .card .corpo { flex: 1; margin-bottom: 12px; }
+  .card .abrir {
+    font-weight: 700; color: var(--surface); background: var(--purple);
+    padding: 5px 14px; border-radius: 999px;
+  }
   .card .codigo { position: relative; z-index: 1; color: var(--muted); }
 
   .vazio, .erro { padding: 24px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); }
@@ -158,6 +176,7 @@ $total = array_sum(array_map('count', $porSemestre));
     .hero .wrap { flex-direction: column; align-items: flex-start; gap: 12px; }
     .hero img { width: 104px; }
     .grid { grid-template-columns: 1fr; }
+    .card .logo { width: 56px; height: 56px; }
   }
   @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
 </style>
@@ -183,43 +202,46 @@ $total = array_sum(array_map('count', $porSemestre));
   <p class="vazio">Nenhum projeto publicado ainda.</p>
 <?php endif; ?>
 
-<?php foreach ($porSemestre as $semestre => $lista): ?>
-  <section aria-labelledby="sem-<?= e(preg_replace('/\W+/', '-', (string) $semestre)) ?>">
-    <h2 class="semestre" id="sem-<?= e(preg_replace('/\W+/', '-', (string) $semestre)) ?>">Semestre <?= e((string) $semestre) ?></h2>
-    <div class="grid">
-    <?php foreach ($lista as $p): ?>
-      <article class="card">
-        <div class="topo">
-          <?php $logo = (string) ($p['logo'] ?? ''); ?>
-          <?php if ($logo !== '' && is_file(__DIR__ . '/' . $logo)): ?>
-            <img class="logo" src="<?= e($logo) ?>" alt="" width="56" height="56">
-          <?php endif; ?>
-          <div>
-            <h3><a href="<?= e(rawurlencode(basename((string) $p['slug']))) ?>/"><?= e((string) $p['titulo']) ?></a></h3>
-            <?php if (!empty($p['autores'])): ?>
-              <p class="autores">por <?= e(implode(', ', (array) $p['autores'])) ?></p>
-            <?php endif; ?>
-          </div>
+<?php if ($total > 0): ?>
+  <div class="barra">
+    <p><?= $total ?> <?= $total === 1 ? 'app' : 'apps' ?></p>
+    <?php if (count($semestres) > 1): ?>
+      <div class="filtro" role="group" aria-label="Filtrar por semestre" hidden>
+        <button type="button" data-semestre="" aria-pressed="true">Todos</button>
+        <?php foreach ($semestres as $s): ?><button type="button" data-semestre="<?= e($s) ?>" aria-pressed="false"><?= e($s) ?></button><?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+  </div>
+  <div class="grid">
+  <?php foreach ($lista as $p): ?>
+    <article class="card" data-semestre="<?= e((string) ($p['semestre'] ?? '—')) ?>">
+      <div class="topo">
+        <?php $logo = (string) ($p['logo'] ?? ''); ?>
+        <?php if ($logo !== '' && is_file(__DIR__ . '/' . $logo)): ?>
+          <img class="logo" src="<?= e($logo) ?>" alt="" width="64" height="64">
+        <?php endif; ?>
+        <div>
+          <h3><a href="<?= e(rawurlencode(basename((string) $p['slug']))) ?>/"><?= e((string) $p['titulo']) ?></a></h3>
+          <p class="autores"><?php if (!empty($p['autores'])): ?><?= e(implode(', ', (array) $p['autores'])) ?><?php endif; ?>
+            <?php if (!empty($p['semestre'])): ?><span class="semestre" title="Semestre"><?= e((string) $p['semestre']) ?></span><?php endif; ?></p>
         </div>
+      </div>
+      <div class="corpo">
         <?php if (!empty($p['descricao'])): ?>
           <p class="desc"><?= e((string) $p['descricao']) ?></p>
+          <button class="mais" type="button" aria-expanded="false" hidden>Leia mais</button>
         <?php endif; ?>
-        <?php if (!empty($p['tags'])): ?>
-          <ul class="tags">
-            <?php foreach ((array) $p['tags'] as $t): ?><li><?= e((string) $t) ?></li><?php endforeach; ?>
-          </ul>
+      </div>
+      <div class="rodape">
+        <span class="abrir" aria-hidden="true">Abrir</span>
+        <?php if (!empty($p['repositorio']) && empty($p['repositorio_privado'])): ?>
+          <a class="codigo" href="<?= e((string) $p['repositorio']) ?>" rel="noopener">Código-fonte</a>
         <?php endif; ?>
-        <div class="rodape">
-          <span class="abrir" aria-hidden="true">Abrir →</span>
-          <?php if (!empty($p['repositorio']) && empty($p['repositorio_privado'])): ?>
-            <a class="codigo" href="<?= e((string) $p['repositorio']) ?>" rel="noopener">Código-fonte</a>
-          <?php endif; ?>
-        </div>
-      </article>
-    <?php endforeach; ?>
-    </div>
-  </section>
-<?php endforeach; ?>
+      </div>
+    </article>
+  <?php endforeach; ?>
+  </div>
+<?php endif; ?>
 </main>
 
 <footer>
@@ -228,5 +250,37 @@ $total = array_sum(array_map('count', $porSemestre));
     <p>Cada jogo é de autoria dos estudantes indicados no cartão. Hub desenvolvido por Gustavo Kremer, doutorando no INF/UFRGS.</p>
   </div>
 </footer>
+<script>
+// "Leia mais" só onde o texto passa de três linhas; filtro por semestre.
+// Sem JavaScript, as descrições aparecem inteiras e o filtro fica escondido.
+(function () {
+  function ajustar() {
+    document.querySelectorAll('.card .desc').forEach(function (d) {
+      var b = d.nextElementSibling;
+      if (!d.classList.contains('aberta')) b.hidden = d.scrollHeight <= d.clientHeight + 1;
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.mais');
+    if (b) {
+      var d = b.previousElementSibling, aberta = d.classList.toggle('aberta');
+      b.textContent = aberta ? 'Mostrar menos' : 'Leia mais';
+      b.setAttribute('aria-expanded', String(aberta));
+      return;
+    }
+    var f = e.target.closest('.filtro button');
+    if (f) {
+      var s = f.dataset.semestre;
+      document.querySelectorAll('.filtro button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === f)); });
+      document.querySelectorAll('.card').forEach(function (c) { c.hidden = s !== '' && c.dataset.semestre !== s; });
+      ajustar();
+    }
+  });
+  var filtro = document.querySelector('.filtro');
+  if (filtro) filtro.hidden = false;
+  ajustar();
+  window.addEventListener('resize', ajustar);
+})();
+</script>
 </body>
 </html>

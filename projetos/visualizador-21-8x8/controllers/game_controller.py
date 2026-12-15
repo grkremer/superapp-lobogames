@@ -1,12 +1,14 @@
 """Rotas Flask: página do visualizador e API JSON (partidas, replay e modo Jogar)."""
+import json
 from dataclasses import replace
 
 from werkzeug.exceptions import RequestEntityTooLarge
-from flask import Blueprint, abort, jsonify, render_template, request, send_from_directory
+from flask import Blueprint, Response, abort, jsonify, render_template, request, send_from_directory
 
 from models.games.game import Game, History
 from models.games.registry import LIVRO, get_game, list_games
 from models.move import build_history
+from models.notation import parse_text, to_text
 from models.piece import Piece
 from models.play import play, start
 from models.replay import replay
@@ -77,13 +79,30 @@ def api_sample(game_id: str):
     )
 
 
+@bp.route("/api/games/<game_id>/exemplo.txt")
+def api_sample_text(game_id: str):
+    """A mesma partida do livro, em texto."""
+    if get_game(game_id) is None:
+        abort(404)
+    moves = json.loads((LIVRO / f"{game_id}.json").read_text(encoding="utf8"))["moves"]
+    return Response(
+        to_text(game_id, moves), mimetype="text/plain",
+        headers={"Content-Disposition": f'attachment; filename="{game_id}-exemplo.txt"'},
+    )
+
+
 @bp.route("/api/replay", methods=["POST"])
 def api_replay():
     request.max_content_length = MAX_UPLOAD
     try:
-        body = request.get_json(silent=True)
+        if request.mimetype == "text/plain":
+            body = parse_text(request.get_data(as_text=True), request.args.get("game"))
+        else:
+            body = request.get_json(silent=True)
     except RequestEntityTooLarge:
         return jsonify(error="arquivo maior que 1 MB"), 413
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
     if not isinstance(body, dict):
         return jsonify(error="o arquivo precisa ser um JSON com game e moves"), 400
     game = get_game(body.get("game"))

@@ -16,7 +16,7 @@
       ],
       "logo": "assets/projetos/visualizador-21-8x8.svg",
       "repositorio": "https://github.com/VPiacini/Visualizador_21",
-      "commit": "2153a5a2d3c3e2579feff51ca32e4743005b04b3",
+      "commit": "b9a729a71bece23fb70d0b81e61e2672396177b5",
       "nao_publicar": [
         "tests",
         "requirements.txt"
@@ -30,7 +30,8 @@
         "rotas_estaticas": [
           "/api/games",
           "/api/games/{id}",
-          "/api/games/{id}/exemplo.json"
+          "/api/games/{id}/exemplo.json",
+          "/api/games/{id}/exemplo.txt"
         ],
         "valores": {
           "id": {
@@ -106,10 +107,11 @@
       "repositorio": "https://github.com/kekobreyer/Sistema_Suico",
       "nao_publicar": [
         "tests",
-        "docs"
+        "docs",
+        "demonstracao.mp4"
       ],
       "tipo": "estatico",
-      "commit": "ab3e8f95673c53caf622efb9cce3f8d3c17b6887"
+      "commit": "414fb035c782bd02008c522ed2568db1496f7b1e"
     },
     {
       "slug": "relogio-xadrez",
@@ -163,6 +165,74 @@
       "pasta": "web/www",
       "tipo": "estatico",
       "commit": "81ec5164dfa2bd4b94dd569342d5c92edd41be7c"
+    },
+    {
+      "slug": "visualizador-xadrez",
+      "titulo": "Visualizador de Partidas de Xadrez",
+      "nome_curto": "Xadrez",
+      "descricao": "Abra uma partida de xadrez em PGN, de um arquivo ou colando o texto, e acompanhe lance a lance, com as peças animadas, reprodução automática em quatro velocidades e os comentários de cada jogada. Aceita posições iniciais personalizadas (FEN) e traz exemplos comentados para começar.",
+      "autores": [
+        "pedromews"
+      ],
+      "semestre": "2026/2",
+      "tags": [
+        "xadrez",
+        "visualizador",
+        "PGN"
+      ],
+      "logo": "assets/projetos/visualizador-xadrez.svg",
+      "repositorio": "https://github.com/pedromews/chess-viewer",
+      "tipo": "estatico",
+      "commit": "74efd913ee8d887e141ea0d86537a20e30b520fe"
+    },
+    {
+      "slug": "loboclock",
+      "titulo": "LoboClock",
+      "nome_curto": "LoboClock",
+      "descricao": "Relógio para jogos de tabuleiro com oito modos de controle de tempo: clássico, incremento Fischer, atraso Bronstein, ampulheta, byo-yomi, overtime canadense, torneio e personalizado. É a versão web do app Android LoboClock, de Matheus dos Anjos; no celular, o painel de cima fica virado para quem senta do outro lado da mesa.",
+      "autores": [
+        "João Francisco Hirtenkauf Munhoz"
+      ],
+      "semestre": "2026/2",
+      "tags": [
+        "relógio",
+        "8 modos",
+        "2 jogadores"
+      ],
+      "logo": "assets/projetos/loboclock.png",
+      "repositorio": "https://github.com/jfhmunhoz/loboclock-web",
+      "nao_publicar": [
+        "docs"
+      ],
+      "tipo": "estatico",
+      "commit": "271987433bb3a2d48006fe906e0338658f80fc32",
+      "icone": {
+        "imagem": "assets/icones/fontes/loboclock.png",
+        "fundo": "#f7f5f0",
+        "escala": 0.84
+      }
+    },
+    {
+      "slug": "tabuleiro-livre",
+      "titulo": "Tabuleiro Livre",
+      "nome_curto": "Tab. Livre",
+      "descricao": "Tabuleiro digital sem regras, para crianças e para quem joga com elas. Monte o tamanho, as peças e a posição inicial, ou escolha um dos jogos prontos do livro de Renato P. Ribas, e movam, capturem, promovam e marquem casas do jeito que combinarem.",
+      "autores": [
+        "Nikolas Cunha Chemale"
+      ],
+      "semestre": "2026/2",
+      "tags": [
+        "tabuleiro livre",
+        "presets do livro",
+        "2 a 4 jogadores"
+      ],
+      "logo": "assets/projetos/tabuleiro-livre.svg",
+      "repositorio": "https://github.com/nikname22/tabuleiro-livre",
+      "tipo": "npm",
+      "npm": {
+        "saida": "dist"
+      },
+      "commit": "504ab6e162f17d65f1ed43f331d31430b71d0642"
     }
   ]
 }

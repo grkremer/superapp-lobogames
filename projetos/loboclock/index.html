@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>LoboClock</title>
+  <link rel="icon" href="assets/mascote.png">
+  <link rel="apple-touch-icon" href="assets/mascote.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- ============ HOME ============ -->
+  <section class="screen screen--home is-active" id="screen-home">
+    <div class="home-logos">
+      <img class="logo" src="assets/ufrgs.png" alt="UFRGS">
+      <img class="logo" src="assets/inf.png" alt="Instituto de Informática — UFRGS">
+    </div>
+
+    <div class="home-hero">
+      <img class="mascot" src="assets/mascote.png" alt="Mascote LoboClock" width="512" height="512">
+      <h1 class="home-title">LoboClock</h1>
+      <p class="home-subtitle">Seu companheiro para gerenciar o tempo em jogos!</p>
+    </div>
+
+    <div class="home-actions">
+      <button class="btn btn--green" data-go="select">Iniciar</button>
+      <button class="btn btn--purple" id="btn-sobre">Sobre</button>
+    </div>
+
+    <footer class="home-footer">© 2026 LoboClock</footer>
+  </section>
+
+  <!-- ============ SELEÇÃO ============ -->
+  <section class="screen screen--select" id="screen-select">
+    <header class="topbar">
+      <button class="topbar-back" data-go="home" aria-label="Voltar">‹</button>
+      <h2 class="topbar-title">Selecione o tipo de relógio</h2>
+    </header>
+    <div class="cards" id="type-cards"><!-- cards injetados por ui.js --></div>
+  </section>
+
+  <!-- ============ RELÓGIO RODANDO ============ -->
+  <section class="screen screen--running" id="screen-running">
+    <!-- Jogador 2 (topo, girado 180°) -->
+    <button class="player player--flip" data-player="1" id="panel-p1">
+      <span class="player-name">Jogador 2</span>
+      <span class="player-moves">Jogadas: <b data-moves>0</b></span>
+      <span class="player-time" data-time>00:00</span>
+      <span class="player-status" data-status></span>
+      <span class="player-hint">Toque para vez do Jogador 1</span>
+    </button>
+
+    <div class="controls">
+      <button class="ctrl ctrl--dark" id="btn-exit" aria-label="Voltar ao menu">⌂</button>
+      <button class="ctrl ctrl--orange" id="btn-reset" aria-label="Reiniciar">↻</button>
+      <button class="ctrl ctrl--green" id="btn-playpause" aria-label="Play/Pause">▶</button>
+      <button class="ctrl ctrl--purple" id="btn-edit" aria-label="Editar tempo">🕑✎</button>
+      <button class="ctrl ctrl--dark" id="btn-layout" aria-label="Alternar layout (lado a lado / um em cima do outro)">⇆</button>
+    </div>
+
+    <!-- Jogador 1 (base) -->
+    <button class="player" data-player="0" id="panel-p0">
+      <span class="player-name">Jogador 1</span>
+      <span class="player-moves">Jogadas: <b data-moves>0</b></span>
+      <span class="player-time" data-time>00:00</span>
+      <span class="player-status" data-status></span>
+      <span class="player-hint">Toque para vez do Jogador 2</span>
+    </button>
+  </section>
+
+  <script src="js/types.js"></script>
+  <script src="js/clock.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
