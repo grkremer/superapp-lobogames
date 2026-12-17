@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pentalfa Mágico — Jogo das Formas</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; color: #30364e; background: #edf4ff; background: linear-gradient(160deg,#e0f5ff 0%,#eee6ff 48%,#e4f8ee 100%); font-family: "Trebuchet MS",Verdana,Arial,sans-serif; line-height: 1.45; }
+    button { font: inherit; cursor: pointer; touch-action: manipulation; }
+    button:focus, [role="button"]:focus { outline: 3px solid #2563eb; outline-offset: 3px; }
+    button:disabled { cursor: default; opacity: .6; }
+    h1,h2,h3,p,figure { margin: 0; }
+    h1,h2,h3,.friendly { font-family: "Trebuchet MS","Arial Rounded MT Bold",Verdana,sans-serif; }
+    .hidden { display: none !important; }
+    .header { position: relative; padding: 18px 16px; background: #fffdf9; border-bottom: 6px solid #ffbd59; }
+    .header-inner,.game-main { max-width: 940px; margin: 0 auto; }
+    .brand { display: flex; align-items: center; margin-bottom: 0; }
+    .brand-star { background: #ffdf86; border: 2px solid #ffc24c; box-shadow: 0 4px 0 #efb348; border-radius: 20px; font-size: 34px; padding: 5px 13px; margin-right: 14px; transform: rotate(-6deg); }
+    h1 { color: #6636a6; font-size: 30px; letter-spacing: -.6px; }
+    .tagline { font-size: 13px; color: #65708a; margin-top: 2px; }
+    .game-main { padding: 22px 16px 12px; }
+    .status-bar { box-shadow: 0 4px 0 #d4c4ee; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 8px 10px; background: #fff; border: 2px solid #d8c9f0; border-radius: 26px; }
+    .level-info,.counter,.actions { display: flex; align-items: center; margin: 3px; }
+    .badge { border: 2px solid #d7bdf5; padding: 6px; margin-right: 10px; background: #f2e8ff; border-radius: 14px; font-size: 24px; }
+    h2 { color: #513482; font-size: 22px; letter-spacing: -.3px; }
+    .subtitle { color: #646781; font-size: 14px; margin-top: 1px; }
+    .counter { background: #fff5d6; border: 2px solid #f5d88a; border-radius: 14px; padding: 4px 9px; }
+    .counter > div:first-child { white-space: nowrap; }
+    .counter-label { display: inline-block; font-size: 10px; letter-spacing: .6px; text-transform: uppercase; color: #87602a; font-weight: bold; }
+    .counter-number { display: inline-block; margin-left: 6px; text-align: center; font-size: 24px; font-weight: bold; color: #8b541e; }
+    .unplaced-pieces { margin-left: 8px; font-size: 20px; max-width: 230px; }
+    .unplaced-pieces span { display: inline-block; margin: 0 2px; }
+    .actions { flex-wrap: wrap; width: 100%; padding-top: 4px; margin-top: 4px; border-top: 1px solid #eee8f6; }
+    .button { display: inline-block; min-height: 44px; border: 1px solid transparent; border-bottom: 4px solid #cad2e4; padding: 10px 16px; border-radius: 16px; background: #eef2fb; color: #46516d; font-weight: bold; }
+    .actions .button { margin: 3px; font-size: 14px; }
+    .button:hover { background-color: #d8dfef; }
+    .button-amber { background: #ffdc85; border-color: #dea638; color: #67461a; }
+    .button-sky { background: #9fe6ec; border-color: #50acb9; color: #195765; }
+    .button-purple { background: #7745b4; border-color: #512c81; color: #fff; }
+    .button-green { background: #a2e5bd; border-color: #55ac79; color: #225c3d; }
+    .board-shell { position: relative; max-width: 520px; margin: 26px auto 0; padding: 10px; background: #fffef9; background: linear-gradient(160deg,#fffef9 20%,#f2faff 100%); border: 4px solid #c7a5ee; border-radius: 32px; box-shadow: 0 6px 0 #d0b7ef,0 10px 16px rgba(76,53,111,.08); }
+    /* Padding creates a square without CSS aspect-ratio. */
+    .square-board { position: relative; width: 100%; padding-top: 100%; }
+    .square-board svg { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    .instruction { border-bottom: 3px solid #53357e; margin: 8px 4px 4px; padding: 11px 14px; background: #705095; color: #fff; border-radius: 18px; font-size: 14px; font-weight: bold; text-align: center; }
+    .rule-tip { margin: 14px auto; max-width: 680px; padding: 10px 14px; background: #fff; border-radius: 16px; text-align: center; font-size: 14px; }
+    .footer { max-width: 940px; margin: 0 auto; padding: 18px 20px 28px; color: #57647f; text-align: center; font-size: 13px; line-height: 1.7; }
+    .footer p + p { margin-top: 4px; }
+    .board-line { stroke-linecap: round; stroke-linejoin: round; }
+    .node { cursor: pointer; }
+    .modal { position: fixed; z-index: 10; top: 0; right: 0; bottom: 0; left: 0; padding: 16px; background: rgba(38,32,65,.72); display: flex; align-items: center; justify-content: center; }
+    .modal-card { width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; padding: 22px; background: #fffdf9; border: 4px solid #f0cf7f; border-radius: 28px; text-align: center; }
+    .modal-card h3 { font-size: 28px; color: #81521c; margin: 12px 0; }
+    .modal-card p { margin: 12px 0; }
+    .modal-card .button { margin-top: 12px; width: 100%; font-size: 18px; }
+    .celebration { font-size: 58px; background: #fff4d9; border-radius: 50%; width: 98px; margin: 0 auto; }
+    .tutorial-card { max-width: 460px; height: 70vh; max-height: 580px; padding: 16px; display: flex; flex-direction: column; overflow: hidden; border-color: #c9acee; text-align: left; }
+    .tutorial-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 2px solid #edf0fa; flex-shrink: 0; }
+    .tutorial-header h3 { margin: 0; font-size: 23px; color: #35445f; }
+    .close-button { border: 0; border-radius: 50%; background: #eee7fa; padding: 8px 13px; margin-left: 10px; font-size: 22px; }
+    .tutorial-content { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 19px; line-height: 1.55; padding-right: 4px; }
+    .tutorial-content p { margin: 14px 0; }
+    .tutorial-objective { padding: 12px; background: #eee5fc; border: 1px solid #d6c2ef; border-radius: 16px; color: #563497; font-weight: bold; text-align: center; }
+    .tutorial-figure { background: #fffaef; border: 1px solid #efddb3; border-radius: 18px; padding: 12px; text-align: center; }
+    .tutorial-figure figcaption { font-size: 23px; color: #563497; font-weight: bold; }
+    .example-size { width: 100%; max-width: 480px; margin: 10px auto; }
+    .example-caption { min-height: 88px; color: #473174; font-weight: bold; }
+    .tutorial-figure .button { width: auto; margin: 0; background: #eee5fa; color: #563497; }
+    .tutorial-rule,.tutorial-warning { padding: 12px; border: 1px solid #b5dce3; border-radius: 16px; background: #eaf7f7; color: #225f6d; }
+    .tutorial-warning { background: #fff0e8; border-color: #efc6b6; color: #854738; font-size: 18px; }
+    .tutorial-footer { flex-shrink: 0; }
+    .gameover-card { border-color: #e9b39f; }
+    .gameover-card h3 { color: #a34f39; }
+    .noscript { padding: 20px; background: #fff0e8; color: #854738; text-align: center; }
+    @media (max-width: 540px) {
+      h1 { font-size: 24px; } h2 { font-size: 18px; }
+      .game-main { padding: 10px; } .status-bar { padding: 7px; }
+      .level-info { width: 100%; } .badge { font-size: 24px; }
+      .actions .button { padding: 8px 10px; } .modal { padding: 8px; }
+      .tutorial-card { padding: 12px; } .tutorial-header h3 { font-size: 20px; }
+    }
+
+    .button-amber:hover { background: #ffd16b; }
+    .button-sky:hover { background: #88dce4; }
+    .button-purple:hover { background: #6839a3; }
+    .button-green:hover { background: #8bdaac; }
+    /* Static scenery uses only small CSS shapes, with no images or animation. */
+    .scenery { position: absolute; top: 0; left: 0; width: 100%; height: 850px; overflow: hidden; pointer-events: none; }
+    .header,.game-main,.footer { position: relative; }
+    .header:after { content: ""; position: absolute; bottom: -6px; left: 0; width: 100%; height: 6px; background: linear-gradient(90deg,#ff829c 0%,#ffbe5c 20%,#f8df65 40%,#75d9ae 60%,#72ceef 80%,#af83df 100%); }
+    .sun { position: absolute; top: 265px; right: 5%; width: 76px; height: 76px; border: 7px solid #ffe9a0; border-radius: 50%; background: #ffd266; }
+    .sun:after { content: ""; position: absolute; top: 32px; left: 20px; width: 22px; height: 12px; border-bottom: 3px solid #a26c28; border-radius: 0 0 20px 20px; }
+    .cloud { position: absolute; width: 115px; height: 34px; background: #fff; border-radius: 40px; }
+    .cloud:before,.cloud:after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+    .cloud:before { width: 48px; height: 48px; left: 16px; top: -25px; }
+    .cloud:after { width: 65px; height: 65px; right: 10px; top: -36px; }
+    .cloud-one { top: 310px; left: 5%; } .cloud-two { top: 570px; right: 3%; width: 140px; }
+    .sparkle { position: absolute; font-size: 32px; color: #9b78cc; } .sparkle-one { top: 700px; left: 9%; } .sparkle-two { top: 435px; right: 11%; color: #dc6f96; }
+    .button:active { transform: translateY(2px); }
+    .board-shell:before,.board-shell:after { position: absolute; pointer-events: none; font-size: 28px; line-height: 1; }
+    .board-shell:before { content: "✦"; color: #e7aa35; left: 18px; top: 16px; }
+    .board-shell:after { content: "✦"; color: #b687de; right: 18px; top: 16px; }
+    .rule-tip { border: 1px solid #c6dfdf; background: #f2fcf8; color: #365d59; line-height: 1.6; }
+    @media (max-width: 640px) {
+      .sun { width: 48px; height: 48px; top: 265px; right: -12px; border-width: 5px; }
+      .sun:after { top: 20px; left: 11px; width: 15px; height: 8px; }
+      .sparkle { display: none; }
+      .cloud-one { left: -60px; top: 440px; } .cloud-two { right: -85px; top: 680px; }
+    }
+
+    .actions .button { padding: 9px 15px; }
+    .actions .button-green { background: #7745b4; border-color: #512c81; color: #fff; }
+    .actions .button-green:hover { background: #6839a3; }
+    .action-pair { display: inline-flex; flex-wrap: wrap; align-items: center; max-width: 100%; }
+    #btn-sound { width: 46px; padding-left: 0; padding-right: 0; border-radius: 50%; }
+    .sun { background: #ffdb7e; border-color: #fff0c3; }
+    .cloud { opacity: .9; }
+    .board-shell .square-board { border-radius: 22px; }
+    @media (max-width: 540px) {
+      .status-bar { border-radius: 20px; padding: 6px; }
+      .actions { margin-left: 1px; margin-right: 1px; padding-top: 3px; }
+      .actions .button { padding: 8px 12px; }
+      .board-shell { margin-top: 22px; border-radius: 26px; padding: 8px; }
+      .badge { padding: 5px; }
+    }
+
+    /* Compact controls keep the board prominent on desktop and mobile. */
+    .header { padding: 10px 16px; }
+    .brand-star { font-size: 28px; padding: 3px 9px; margin-right: 10px; border-radius: 14px; }
+    h1 { font-size: 26px; }
+    .game-main { padding: 12px 16px 8px; }
+    .status-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 8px 10px; border-radius: 18px; box-shadow: 0 3px 0 #d4c4ee; }
+    .level-info,.counter,.actions { margin: 0; min-width: 0; }
+    .badge { flex-shrink: 0; font-size: 20px; padding: 3px 5px; margin-right: 8px; border-radius: 10px; }
+    h2 { font-size: 18px; line-height: 1.25; }
+    .subtitle { font-size: 12px; line-height: 1.3; }
+    .counter { padding: 3px 7px; border-radius: 10px; }
+    .counter-label { font-size: 10px; letter-spacing: .2px; }
+    .counter-number { font-size: 20px; margin-left: 4px; }
+    .unplaced-pieces { display: flex; flex-wrap: wrap; max-width: 100px; gap: 2px; margin-left: 6px; font-size: 16px; line-height: 1.1; }
+    .unplaced-pieces span { margin: 0; }
+    .actions { grid-column: 1 / -1; display: grid; grid-template-columns: 44px auto auto auto; justify-content: end; gap: 6px; width: auto; padding-top: 6px; }
+    .action-pair { display: contents; }
+    .actions .button { min-height: 44px; margin: 0; padding: 6px 10px; font-size: 13px; line-height: 1.2; border-radius: 11px; border-bottom-width: 3px; }
+    #btn-sound { width: 44px; border-radius: 11px; }
+    .board-shell { max-width: 460px; margin-top: 12px; padding: 6px; border-width: 3px; border-radius: 24px; }
+    .instruction { margin: 4px 2px 2px; padding: 8px 10px; font-size: 13px; line-height: 1.35; border-radius: 12px; }
+    .rule-tip { max-width: 600px; margin: 10px auto 0; padding: 7px 10px; font-size: 13px; line-height: 1.4; border-radius: 12px; }
+    .footer { padding: 12px 16px 16px; font-size: 11px; line-height: 1.4; }
+    @media (min-width: 900px) {
+      .status-bar { grid-template-columns: minmax(0, 1fr) auto auto; }
+      .actions { grid-column: auto; border-top: 0; border-left: 1px solid #eee8f6; padding: 0 0 0 10px; }
+    }
+    @media (max-width: 540px) {
+      .header { padding: 8px 10px; }
+      h1 { font-size: 22px; }
+      .tagline { font-size: 11px; }
+      .brand-star { font-size: 24px; }
+      .game-main { padding: 8px; }
+      .status-bar { gap: 5px 6px; padding: 7px; border-radius: 15px; }
+      .level-info { grid-column: 1 / -1; width: auto; }
+      h2 { font-size: 16px; }
+      .subtitle { font-size: 11px; }
+      .badge { font-size: 18px; padding: 3px 5px; }
+      .counter { grid-column: 1 / -1; justify-content: space-between; padding: 2px 7px; }
+      .unplaced-pieces { max-width: none; font-size: 15px; }
+      .actions { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: 4px; padding-top: 5px; }
+      .actions .button { padding: 5px 4px; font-size: 12px; overflow-wrap: anywhere; }
+      .board-shell { margin-top: 10px; padding: 4px; border-radius: 20px; }
+      .instruction { padding: 7px 8px; font-size: 12px; }
+      .rule-tip { margin-top: 8px; font-size: 12px; }
+    }
+    @media (max-height: 540px) and (min-width: 600px) {
+      .game-main { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 380px); align-items: start; gap: 10px 16px; }
+      .status-bar { grid-column: 1; grid-row: 1; grid-template-columns: minmax(0, 1fr); }
+      .counter { grid-column: 1; }
+      .actions { grid-column: 1; grid-template-columns: 44px minmax(0, 1fr); border-left: 0; border-top: 1px solid #eee8f6; padding: 6px 0 0; }
+      .board-shell { grid-column: 2; grid-row: 1 / 3; margin-top: 0; width: 100%; }
+      .rule-tip { grid-column: 1; margin-top: 0; }
+    }
+    /* Compact tutorial with instructions beside the animated example. */
+    .tutorial-card { max-width: 680px; height: auto; max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding: 12px; border-width: 3px; border-radius: 20px; }
+    .tutorial-header { gap: 8px; padding-bottom: 8px; border-bottom-width: 1px; }
+    .tutorial-header h3 { font-size: 18px; line-height: 1.3; }
+    .tutorial-header .close-button { flex-shrink: 0; min-width: 44px; min-height: 44px; margin-left: 0; padding: 5px; font-size: 20px; }
+    .tutorial-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; flex: 1 1 auto; padding: 10px 2px 2px 0; font-size: 14px; line-height: 1.4; }
+    .tutorial-content > p { grid-column: 1; margin: 0; }
+    .tutorial-objective,.tutorial-rule,.tutorial-warning { padding: 8px 10px; border-radius: 10px; }
+    .tutorial-warning { font-size: 14px; }
+    .tutorial-figure { grid-column: 2; grid-row: 1 / span 4; padding: 8px; border-radius: 12px; }
+    .tutorial-figure figcaption { font-size: 16px; line-height: 1.3; }
+    .example-size { max-width: 230px; margin: 6px auto; }
+    .tutorial-figure .example-caption { min-height: 60px; margin: 6px 0; font-size: 14px; line-height: 1.4; }
+    .tutorial-card .button { min-height: 44px; padding: 6px 10px; border-radius: 11px; border-bottom-width: 3px; font-size: 14px; }
+    .tutorial-figure .button { width: auto; margin-top: 0; }
+    .tutorial-footer { padding-top: 8px; margin-top: 8px; border-top: 1px solid #edf0fa; }
+    .tutorial-footer .button { margin-top: 0; }
+    @media (max-width: 540px) {
+      .tutorial-card { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); padding: 10px; border-radius: 16px; }
+      .tutorial-header h3 { font-size: 16px; }
+      .tutorial-content { display: block; padding-top: 8px; }
+      .tutorial-content > p { margin: 0 0 8px; }
+      .tutorial-figure { margin-bottom: 8px; }
+      .example-size { max-width: 200px; margin: 4px auto; }
+      .tutorial-figure .example-caption { min-height: 40px; }
+      .tutorial-footer { margin-top: 4px; padding-top: 6px; }
+    }
+    @media (max-height: 540px) and (min-width: 541px) {
+      .tutorial-card { max-width: 760px; padding: 8px 10px; }
+      .example-size { max-width: 160px; }
+      .tutorial-figure .example-caption { min-height: 40px; }
+      .tutorial-content { gap: 6px; padding-top: 6px; }
+      .tutorial-footer { margin-top: 4px; padding-top: 6px; }
+    }
+    .modal-card.final-victory { max-width: 560px; border-color: #e7b438; border-width: 5px; background: linear-gradient(145deg, #fffdf4, #fff0c7); box-shadow: 0 0 0 6px rgba(255, 220, 112, .22), 0 16px 48px rgba(38, 32, 65, .3); }
+    .final-victory .celebration { width: 112px; font-size: 72px; background: #ffe49a; }
+    .final-victory #victory-title { color: #6636a6; font-size: clamp(26px, 5vw, 36px); line-height: 1.15; }
+    .final-victory #victory-message { color: #67461a; font-size: clamp(17px, 3vw, 21px); line-height: 1.5; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="scenery" aria-hidden="true"><span class="sun"></span><span class="cloud cloud-one"></span><span class="cloud cloud-two"></span><span class="sparkle sparkle-one">✦</span><span class="sparkle sparkle-two">✦</span></div>
+  <header class="header"><div class="header-inner"><div class="brand"><div class="brand-star" aria-hidden="true">⭐</div><div><h1>Pentalfa Mágico</h1><p class="tagline">O Desafio das Formas Geométricas!</p></div></div></div></header>
+  <noscript><p class="noscript">Ative o JavaScript do navegador para jogar.</p></noscript>
+  <main class="game-main">
+    <section class="status-bar" aria-label="Informações da fase">
+      <div class="level-info"><div id="level-badge-icon" class="badge" aria-hidden="true">➖</div><div><h2 id="level-title">Nível 1 — Linha — 3 casas</h2><p id="level-subtitle" class="subtitle">2 peças para colocar em 3 casas</p></div></div>
+      <div class="counter"><div><span class="counter-label">Faltam colocar</span><span id="pieces-remaining" class="counter-number">2</span></div><div id="unplaced-pieces-container" class="unplaced-pieces" aria-hidden="true"></div></div>
+      <div class="actions"><button id="btn-sound" class="button" type="button" onclick="audio.toggleMute()" title="Ativar ou desativar som" aria-label="Desativar som">🔊</button><button class="button button-amber" type="button" onclick="game.resetLevel()">Reiniciar</button><span class="action-pair"><button id="btn-tutorial" class="button button-sky" type="button" onclick="game.openTutorial()">Como Jogar</button><button id="btn-advance" class="button button-green" type="button" onclick="game.nextLevel()">Avançar fase ➜</button></span></div>
+    </section>
+    <div class="board-shell"><div class="square-board"><svg id="game-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" role="group" aria-label="Tabuleiro da fase"></svg></div><p id="instruction-text" class="instruction" aria-live="polite">Escolha uma casa vazia para começar!</p></div>
+    <p class="rule-tip">💡 <span id="rule-tip">Escolha o início vazio e depois o destino vazio.</span></p>
+  </main>
+  <!-- RODAPÉ -->
+  <footer class="footer">
+    <p>Desenvolvido por <strong>Antonio C. G. Sarti</strong> - HTML, CSS e JavaScript.</p>
+    <p>Jogo educativo baseado no Game Pentalpha.</p>
+  </footer>
+  <div id="tutorial-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+    <div class="modal-card tutorial-card">
+      <div class="tutorial-header"><h3 id="tutorial-title">Como Jogar?</h3><button id="tutorial-close" class="close-button" type="button" onclick="game.closeTutorial()" aria-label="Fechar instruções">✕</button></div>
+      <div class="tutorial-content">
+        <p id="classic-rules-notice" class="tutorial-warning hidden"><strong>Atenção: nesta fase, é preciso saltar uma casa.</strong></p>
+        <p id="tutorial-objective" class="tutorial-objective"></p>
+        <figure class="tutorial-figure"><figcaption>Exemplo de uma jogada</figcaption><div class="example-size"><div class="square-board"><svg id="tutorial-example" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" role="img" aria-label="Exemplo de movimento permitido"></svg></div></div><p id="tutorial-example-caption" class="example-caption"></p><button class="button" type="button" onclick="game.startTutorialExample()">Repetir exemplo</button></figure>
+        <p id="tutorial-movement" class="tutorial-rule"></p><p class="tutorial-warning">Sem jogadas antes de completar a meta? Reinicie e tente outra ordem!</p>
+      </div>
+      <div class="tutorial-footer"><button class="button button-purple" type="button" onclick="game.closeTutorial()">Entendi! Vamos Jogar! 🚀</button></div>
+    </div>
+  </div>
+  <div id="victory-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title"><div id="victory-card" class="modal-card"><div class="celebration" aria-hidden="true">🏆</div><h3 id="victory-title">Parabéns! Você Venceu!</h3><p id="victory-message"></p><button id="btn-new-game" class="button button-purple hidden" type="button" onclick="game.startNewGame()">Jogar todas as fases novamente ⭐</button><button id="btn-next-level" class="button button-green" type="button" onclick="game.nextLevel()">Próxima Fase! ➡️</button><button class="button" type="button" onclick="game.resetLevel()">Jogar esta fase novamente 🔄</button></div></div>
+  <div id="gameover-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="gameover-title"><div class="modal-card gameover-card"><div class="celebration" aria-hidden="true">🤔</div><h3 id="gameover-title">Ops! Sem jogadas possíveis</h3><p>Não há mais um início e um destino vazios para colocar as peças restantes.</p><button class="button button-amber" type="button" onclick="game.resetLevel()">Tentar novamente 🔄</button></div></div>
+  <script>
+    'use strict';
+    // All geometry, rules, characters and sounds are contained in this file.
+    var LEVELS = [{"name":"Nível 1 - Linha - 3 casas","icon":"➖","subtitle":"2 peças para colocar em 3 casas","ruleTip":"Vá ao vizinho vazio à esquerda ou à direita, sem saltar casas.","N":3,"requiredPieces":2,"nodes":[{"x":70,"y":250},{"x":250,"y":250},{"x":430,"y":250}],"lines":[[0,1],[1,2]],"validMoves":[[0,1],[1,0],[1,2],[2,1]],"id":0},{"id":1,"name":"Nível 2 - Triângulo","icon":"🔺","subtitle":"2 peças para colocar em 3 casas","ruleTip":"Vá a um dos dois vizinhos vazios pela lateral do triângulo, sem saltar casas.","N":3,"requiredPieces":2,"nodes":[{"x":250,"y":100},{"x":110,"y":370},{"x":390,"y":370}],"lines":[[0,1],[1,2],[2,0]],"validMoves":[[0,1],[1,0],[1,2],[2,1],[2,0],[0,2]]},{"id":2,"name":"Nível 3 - Quadrado","icon":"🟦","subtitle":"3 peças para colocar em 4 casas","ruleTip":"Vá ao vizinho vazio pela lateral do quadrado, sem diagonais nem saltos.","N":4,"requiredPieces":3,"nodes":[{"x":130,"y":130},{"x":370,"y":130},{"x":370,"y":370},{"x":130,"y":370}],"lines":[[0,1],[1,2],[2,3],[3,0]],"validMoves":[[0,1],[1,0],[1,2],[2,1],[2,3],[3,2],[3,0],[0,3]]},{"name":"Nível 4 - Linha - 5 casas","icon":"➖","subtitle":"4 peças para colocar em 5 casas","ruleTip":"Vá ao vizinho vazio à esquerda ou à direita, sem saltar casas.","N":5,"requiredPieces":4,"nodes":[{"x":70,"y":250},{"x":160,"y":250},{"x":250,"y":250},{"x":340,"y":250},{"x":430,"y":250}],"lines":[[0,1],[1,2],[2,3],[3,4]],"validMoves":[[0,1],[1,0],[1,2],[2,1],[2,3],[3,2],[3,4],[4,3]],"id":3},{"name":"Nível 5 - Círculo - 5 casas","icon":"⭕","subtitle":"4 peças para colocar em 5 casas","ruleTip":"Vá ao vizinho vazio pela curva, para qualquer lado, sem saltar casas.","N":5,"requiredPieces":4,"circular":true,"radius":180,"nodes":[{"x":250,"y":70},{"x":421.19017293312766,"y":194.37694101250946},{"x":355.80134541264516,"y":395.62305898749054},{"x":144.19865458735484,"y":395.62305898749054},{"x":78.80982706687237,"y":194.3769410125094}],"lines":[[0,1],[1,2],[2,3],[3,4],[4,0]],"validMoves":[[0,1],[1,0],[1,2],[2,1],[2,3],[3,2],[3,4],[4,3],[4,0],[0,4]],"id":4},{"name":"Nível 6 - Círculo - 7 casas","icon":"⭕","subtitle":"6 peças para colocar em 7 casas","ruleTip":"Vá ao vizinho vazio pela curva, para qualquer lado, sem saltar casas.","N":7,"requiredPieces":6,"circular":true,"radius":180,"nodes":[{"x":250,"y":70},{"x":390.72966684424534,"y":137.77183566542797},{"x":425.48702419272826,"y":290.0537681121366},{"x":328.0990730411605,"y":412.17439622243546},{"x":171.90092695883948,"y":412.1743962224354},{"x":74.51297580727174,"y":290.0537681121366},{"x":109.27033315575463,"y":137.771835665428}],"lines":[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0]],"validMoves":[[0,1],[1,0],[1,2],[2,1],[2,3],[3,2],[3,4],[4,3],[4,5],[5,4],[5,6],[6,5],[6,0],[0,6]],"id":5},{"name":"Nível 7 - Pentalfa - 5 casas","icon":"⭐","subtitle":"4 peças para colocar em 5 casas","ruleTip":"Vá à ponta vazia ligada pela mesma reta. Cruzamentos sem círculo não contam como casas.","N":5,"requiredPieces":4,"nodes":[{"x":250,"y":60},{"x":430.70073809607914,"y":191.28677106876},{"x":361.6791979355699,"y":403.71322893124},{"x":138.32080206443013,"y":403.71322893124},{"x":69.29926190392084,"y":191.28677106875995}],"lines":[[0,2],[1,3],[2,4],[3,0],[4,1]],"validMoves":[[0,2],[2,0],[1,3],[3,1],[2,4],[4,2],[3,0],[0,3],[4,1],[1,4]],"id":6},{"id":7,"name":"Nível 8 - Pentalfa Clássico","icon":"⭐","subtitle":"9 peças para colocar em 10 casas","ruleTip":"Parta de uma casa vazia, salte exatamente uma casa em linha reta e pare na próxima casa vazia. A casa saltada pode estar vazia ou ocupada.","N":10,"requiredPieces":9,"nodes":[{"x":250,"y":60,"isOuter":true},{"x":430.70073809607914,"y":191.28677106876,"isOuter":true},{"x":361.6791979355699,"y":403.71322893124,"isOuter":true},{"x":138.32080206443013,"y":403.71322893124,"isOuter":true},{"x":69.29926190392081,"y":191.28677106876,"isOuter":true},{"x":292.6576577750606,"y":191.28677106876,"isInner":true},{"x":319.0215401605093,"y":272.42645786248,"isInner":true},{"x":250,"y":322.57354213752,"isInner":true},{"x":180.9784598394907,"y":272.42645786248005,"isInner":true},{"x":207.3423422249394,"y":191.28677106876,"isInner":true}],"lines":[[0,5],[5,6],[6,2],[1,6],[6,7],[7,3],[2,7],[7,8],[8,4],[3,8],[8,9],[9,0],[4,9],[9,5],[5,1]],"validMoves":[[0,6],[6,0],[5,2],[2,5],[1,7],[7,1],[6,3],[3,6],[2,8],[8,2],[7,4],[4,7],[3,9],[9,3],[8,0],[0,8],[4,5],[5,4],[9,1],[1,9]]}];
+    var CHARACTER_SPRITES = [{"emoji":"🐱","bg":"#fef08a","border":"#f59e0b","name":"Gatinho"},{"emoji":"🐶","bg":"#fed7aa","border":"#ea580c","name":"Cachorrinho"},{"emoji":"🐰","bg":"#fbcfe8","border":"#db2777","name":"Coelhinho"},{"emoji":"🦊","bg":"#ffedd5","border":"#f97316","name":"Raposinha"},{"emoji":"🐼","bg":"#f1f5f9","border":"#475569","name":"Panda"},{"emoji":"🐸","bg":"#dcfce7","border":"#16a34a","name":"Sapo"},{"emoji":"🦄","bg":"#f3e8ff","border":"#9333ea","name":"Unicórnio"},{"emoji":"🐻","bg":"#fef3c7","border":"#d97706","name":"Ursinho"},{"emoji":"⭐","bg":"#fef9c3","border":"#eab308","name":"Estrelinha"}];
+    var SVG_NS = 'http://www.w3.org/2000/svg';
+    function byId(id) { return document.getElementById(id); }
+    function empty(element) { while (element.firstChild) element.removeChild(element.firstChild); }
+    function svgElement(tag, attributes) {
+      var element = document.createElementNS(SVG_NS, tag), key;
+      for (key in attributes) {
+        if (Object.prototype.hasOwnProperty.call(attributes, key)) element.setAttribute(key, attributes[key]);
+      }
+      return element;
+    }
+    function setHidden(element, hidden) {
+      var name = element.className.replace(/\s*\bhidden\b/g, '');
+      element.className = name + (hidden ? ' hidden' : '');
+    }
+    function now() { return window.performance && window.performance.now ? window.performance.now() : Date.now(); }
+    function requestFrame(callback) {
+      if (window.requestAnimationFrame) return window.requestAnimationFrame(callback);
+      return window.setTimeout(function () { callback(now()); }, 34);
+    }
+    function cancelFrame(id) {
+      if (id === null) return;
+      if (window.cancelAnimationFrame) window.cancelAnimationFrame(id);
+      else window.clearTimeout(id);
+    }
+    function reducedMotion() {
+      return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function SoundEngine() { this.ctx = null; this.muted = false; this.unavailable = false; }
+    SoundEngine.prototype.toggleMute = function () {
+      this.muted = !this.muted;
+      byId('btn-sound').textContent = this.muted ? '🔇' : '🔊';
+      byId('btn-sound').setAttribute('aria-label', this.muted ? 'Ativar som' : 'Desativar som');
+    };
+    SoundEngine.prototype.playTone = function (frequency, duration) {
+      if (this.muted || this.unavailable) return;
+      try {
+        if (!this.ctx) {
+          var Audio = window.AudioContext || window.webkitAudioContext;
+          if (!Audio) { this.unavailable = true; return; }
+          this.ctx = new Audio();
+        }
+        if (this.ctx.state === 'suspended' && this.ctx.resume) {
+          var resumed = this.ctx.resume();
+          if (resumed && resumed['catch']) resumed['catch'](function () {});
+        }
+        var oscillator = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frequency, this.ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+        oscillator.connect(gain); gain.connect(this.ctx.destination);
+        oscillator.onended = function () { oscillator.disconnect(); gain.disconnect(); };
+        oscillator.start(); oscillator.stop(this.ctx.currentTime + duration);
+      } catch (error) { this.unavailable = true; }
+    };
+    SoundEngine.prototype.playSelect = function () { this.playTone(523, 0.10); };
+    SoundEngine.prototype.playMove = function () { this.playTone(659, 0.18); };
+    SoundEngine.prototype.playError = function () { this.playTone(180, 0.20); };
+    SoundEngine.prototype.playVictory = function () { this.playTone(1047, 0.35); };
+
+    function PentalfaGame() {
+      this.currentLevelIdx = 0; this.level = LEVELS[0]; this.boardState = []; this.completedLevels = [];
+      this.selectedStartNode = null; this.validTargetNodes = []; this.placedCount = 0;
+      this.isAnimating = false; this.finished = false; this.gameAnimationFrame = null;
+      this.tutorialAnimationFrame = null; this.tutorialExample = null; this.tutorialOpen = false;
+      this.moveAnimation = null; this.modalFocus = null; this.svg = byId('game-svg');
+    }
+    PentalfaGame.prototype.init = function () {
+      var self = this;
+      this.loadLevel(0);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          self.stopTutorialExample(); cancelFrame(self.gameAnimationFrame); self.gameAnimationFrame = null;
+        } else {
+          if (self.tutorialOpen) self.startTutorialExample();
+          if (self.moveAnimation) self.resumeMoveAnimation();
+        }
+      });
+      document.addEventListener('keydown', function (event) {
+        var key = event.keyCode;
+        if (key === 27 && self.tutorialOpen) { self.closeTutorial(); return; }
+        var activeModal = self.tutorialOpen ? byId('tutorial-modal') : self.finished ?
+          (self.placedCount >= self.level.requiredPieces ? byId('victory-modal') : byId('gameover-modal')) : null;
+        if (key === 9 && activeModal) {
+          var buttons = activeModal.getElementsByTagName('button'), available = [], j;
+          for (j = 0; j < buttons.length; j++) if (buttons[j].style.display !== 'none' && !/(^|\s)hidden(\s|$)/.test(buttons[j].className)) available.push(buttons[j]);
+          if (!available.length) return;
+          var first = available[0], last = available[available.length - 1];
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+      });
+    };
+    PentalfaGame.prototype.loadLevel = function (index) {
+      if (index < 0 || index >= LEVELS.length) return;
+      var enteringClassic = LEVELS[index].id === 7 && this.currentLevelIdx !== index;
+      cancelFrame(this.gameAnimationFrame); this.gameAnimationFrame = null; this.moveAnimation = null;
+      this.stopTutorialExample(); this.tutorialExample = null; this.tutorialOpen = false;
+      this.hideModals(); this.currentLevelIdx = index; this.level = LEVELS[index];
+      this.selectedStartNode = null; this.validTargetNodes = []; this.placedCount = 0;
+      this.isAnimating = false; this.finished = false; this.boardState = [];
+      byId('btn-tutorial').disabled = false;
+      var i;
+      for (i = 0; i < this.level.N; i++) this.boardState.push(null);
+      byId('btn-advance').textContent = index < LEVELS.length - 1 ? 'Próximo Nível ➜' : 'Voltar ao início ↺';
+      byId('btn-advance').title = LEVELS[(index + 1) % LEVELS.length].name;
+      byId('level-title').textContent = this.level.name;
+      byId('level-subtitle').textContent = this.level.subtitle;
+      byId('level-badge-icon').textContent = this.level.icon;
+      byId('rule-tip').textContent = this.level.ruleTip;
+      this.svg.setAttribute('aria-label', 'Tabuleiro: ' + this.level.name);
+      this.updateTutorial(); this.updateRemainingCounter(); this.renderBoard();
+      this.updateInstruction('Escolha uma casa vazia para começar!');
+      if (enteringClassic) this.openTutorial();
+    };
+    PentalfaGame.prototype.startNewGame = function () { this.completedLevels = []; this.loadLevel(0); };
+    PentalfaGame.prototype.resetLevel = function () { this.loadLevel(this.currentLevelIdx); };
+    PentalfaGame.prototype.nextLevel = function () { this.loadLevel((this.currentLevelIdx + 1) % LEVELS.length); };
+    PentalfaGame.prototype.updateInstruction = function (text) { byId('instruction-text').textContent = text; };
+    PentalfaGame.prototype.updateRemainingCounter = function () {
+      var remaining = this.level.requiredPieces - this.placedCount, container = byId('unplaced-pieces-container'), i, span;
+      byId('pieces-remaining').textContent = remaining; empty(container);
+      for (i = 0; i < remaining; i++) {
+        span = document.createElement('span'); span.textContent = CHARACTER_SPRITES[(this.placedCount + i) % CHARACTER_SPRITES.length].emoji;
+        container.appendChild(span);
+      }
+    };
+    PentalfaGame.prototype.createBoardConnection = function (startIndex, endIndex) {
+      var start = this.level.nodes[startIndex], end = this.level.nodes[endIndex], radius = this.level.radius;
+      if (this.level.circular) {
+        var sweep = endIndex === (startIndex + 1) % this.level.N ? 1 : 0;
+        return svgElement('path', { d: 'M ' + start.x + ' ' + start.y + ' A ' + radius + ' ' + radius + ' 0 0 ' + sweep + ' ' + end.x + ' ' + end.y, fill: 'none', 'class': 'board-line' });
+      }
+      return svgElement('line', { x1: start.x, y1: start.y, x2: end.x, y2: end.y, 'class': 'board-line' });
+    };
+    PentalfaGame.prototype.createPieceElement = function (sprite) {
+      var group = svgElement('g', {});
+      group.appendChild(svgElement('circle', { r: 23, fill: sprite.bg, stroke: sprite.border, 'stroke-width': 3 }));
+      var face = svgElement('text', { 'text-anchor': 'middle', y: 10, 'font-size': 29 });
+      face.textContent = sprite.emoji; group.appendChild(face); return group;
+    };
+    PentalfaGame.prototype.renderBoard = function () {
+      empty(this.svg);
+      var i, j, line, node, group, self = this, occupied, target;
+      for (i = 0; i < this.level.lines.length; i++) {
+        line = this.createBoardConnection(this.level.lines[i][0], this.level.lines[i][1]);
+        line.setAttribute('stroke', '#aebdd2'); line.setAttribute('stroke-width', 10); this.svg.appendChild(line);
+      }
+      for (i = 0; i < this.validTargetNodes.length; i++) {
+        line = this.createBoardConnection(this.selectedStartNode, this.validTargetNodes[i]);
+        line.setAttribute('stroke', '#FFD600'); line.setAttribute('stroke-width', 8); line.setAttribute('stroke-dasharray', '8 6'); this.svg.appendChild(line);
+      }
+      for (i = 0; i < this.level.N; i++) {
+        node = this.level.nodes[i]; occupied = this.boardState[i] !== null; target = false;
+        for (j = 0; j < this.validTargetNodes.length; j++) if (this.validTargetNodes[j] === i) target = true;
+        group = svgElement('g', { transform: 'translate(' + node.x + ',' + node.y + ')', 'class': 'node', role: 'button', tabindex: 0, 'aria-label': 'Casa ' + (i + 1) + (occupied ? ', ocupada' : target ? ', destino vazio' : ', vazia') });
+        group.appendChild(svgElement('circle', { r: 27, fill: occupied ? '#fff' : target ? '#ffe69a' : this.selectedStartNode === i ? '#d8efff' : '#f5f9ff', stroke: '#aebdd2', 'stroke-width': this.selectedStartNode === i || target ? 5 : 3 }));
+        if (occupied) group.appendChild(this.createPieceElement(this.boardState[i]));
+        else group.appendChild(svgElement('circle', { r: 12, fill: target ? '#f8cf62' : '#dce7f2' }));
+        (function (index, element) {
+          element.onclick = function () { self.handleNodeClick(index); };
+          element.onkeydown = function (event) {
+            if (event.keyCode === 13 || event.keyCode === 32) { event.preventDefault(); self.handleNodeClick(index); }
+          };
+        }(i, group));
+        this.svg.appendChild(group);
+      }
+    };
+    PentalfaGame.prototype.getValidTargetsForStart = function (startIndex) {
+      var targets = [], i, move;
+      if (this.boardState[startIndex] !== null) return targets;
+      for (i = 0; i < this.level.validMoves.length; i++) {
+        move = this.level.validMoves[i];
+        if (move[0] === startIndex && this.boardState[move[1]] === null) targets.push(move[1]);
+      }
+      return targets;
+    };
+    PentalfaGame.prototype.handleNodeClick = function (index) {
+      if (this.isAnimating || this.finished || this.tutorialOpen) return;
+      if (this.selectedStartNode === null) {
+        var targets = this.getValidTargetsForStart(index);
+        if (!targets.length) { audio.playError(); this.updateInstruction(this.boardState[index] !== null ? 'Essa casa já está ocupada. Escolha uma vazia!' : 'Não há destino livre daqui. Escolha outro início!'); return; }
+        this.selectedStartNode = index; this.validTargetNodes = targets; audio.playSelect();
+        this.updateInstruction('Escolha uma casa amarela e vazia para colocar a peça.'); this.renderBoard();
+      } else if (index === this.selectedStartNode) {
+        this.selectedStartNode = null; this.validTargetNodes = []; this.renderBoard(); this.updateInstruction('Escolha uma casa vazia para começar!');
+      } else {
+        var valid = false, i;
+        for (i = 0; i < this.validTargetNodes.length; i++) if (this.validTargetNodes[i] === index) valid = true;
+        if (valid) this.executeMove(this.selectedStartNode, index);
+        else { audio.playError(); this.updateInstruction('Escolha uma casa amarela e vazia.'); }
+      }
+    };
+    PentalfaGame.prototype.movePosition = function (startIndex, endIndex, progress) {
+      var start = this.level.nodes[startIndex], end = this.level.nodes[endIndex];
+      if (this.level.circular) {
+        var angle = Math.atan2(start.y - 250, start.x - 250), direction = endIndex === (startIndex + 1) % this.level.N ? 1 : -1;
+        angle += direction * 2 * Math.PI / this.level.N * progress;
+        return { x: 250 + this.level.radius * Math.cos(angle), y: 250 + this.level.radius * Math.sin(angle) };
+      }
+      return { x: start.x + (end.x - start.x) * progress, y: start.y + (end.y - start.y) * progress };
+    };
+    PentalfaGame.prototype.executeMove = function (startIndex, endIndex) {
+      if (this.isAnimating || this.finished) return;
+      var targets = this.getValidTargetsForStart(startIndex), valid = false, i;
+      for (i = 0; i < targets.length; i++) if (targets[i] === endIndex) valid = true;
+      if (!valid) return;
+      this.isAnimating = true; byId('btn-tutorial').disabled = true; audio.playMove();
+      var sprite = CHARACTER_SPRITES[this.placedCount % CHARACTER_SPRITES.length], piece = this.createPieceElement(sprite);
+      var initial = this.movePosition(startIndex, endIndex, 0);
+      piece.setAttribute('transform', 'translate(' + initial.x + ',' + initial.y + ')');
+      this.svg.appendChild(piece);
+      this.moveAnimation = { startIndex: startIndex, endIndex: endIndex, sprite: sprite, piece: piece, started: now(), lastDraw: -100 };
+      if (reducedMotion()) this.finishMove(); else this.resumeMoveAnimation();
+    };
+    PentalfaGame.prototype.resumeMoveAnimation = function () {
+      var self = this;
+      if (!this.moveAnimation || document.hidden) return;
+      cancelFrame(this.gameAnimationFrame);
+      function animate(time) {
+        self.gameAnimationFrame = null;
+        var state = self.moveAnimation;
+        if (!state || document.hidden) return;
+        var elapsed = time - state.started;
+        if (elapsed >= 1500) { self.finishMove(); return; }
+        if (time - state.lastDraw >= 33) {
+          state.lastDraw = time;
+          var progress = 1 - Math.pow(1 - Math.max(0, elapsed / 1500), 3);
+          var point = self.movePosition(state.startIndex, state.endIndex, progress);
+          state.piece.setAttribute('transform', 'translate(' + point.x + ',' + point.y + ')');
+        }
+        self.gameAnimationFrame = requestFrame(animate);
+      }
+      this.gameAnimationFrame = requestFrame(animate);
+    };
+    PentalfaGame.prototype.finishMove = function () {
+      var state = this.moveAnimation;
+      if (!state) return;
+      cancelFrame(this.gameAnimationFrame); this.gameAnimationFrame = null;
+      this.boardState[state.endIndex] = state.sprite; this.placedCount++;
+      this.moveAnimation = null; this.isAnimating = false; this.selectedStartNode = null; this.validTargetNodes = [];
+      byId('btn-tutorial').disabled = false;
+      this.updateRemainingCounter(); this.renderBoard(); this.checkGameState();
+    };
+    PentalfaGame.prototype.checkAnyMoveAvailable = function () {
+      for (var i = 0; i < this.level.N; i++) if (this.getValidTargetsForStart(i).length) return true;
+      return false;
+    };
+    PentalfaGame.prototype.checkGameState = function () {
+      if (this.placedCount >= this.level.requiredPieces) {
+        this.finished = true; audio.playVictory();
+        this.completedLevels[this.currentLevelIdx] = true;
+        var allCompleted = true, i;
+        for (i = 0; i < LEVELS.length; i++) if (!this.completedLevels[i]) allCompleted = false;
+        byId('victory-card').className = 'modal-card' + (allCompleted ? ' final-victory' : '');
+        byId('victory-title').textContent = allCompleted ? 'Parabéns! Você venceu todas as fases!' : 'Parabéns! Você venceu esta fase!';
+        byId('victory-message').textContent = allCompleted ? 'Você completou os 8 desafios do Pentalfa Mágico! Sua atenção, estratégia e persistência levaram você até a vitória. Excelente conquista!' : 'Você colocou as ' + this.level.requiredPieces + ' peças e completou ' + this.level.name + '!';
+        setHidden(byId('btn-new-game'), !allCompleted);
+        byId('btn-next-level').style.display = allCompleted ? 'none' : '';
+        byId('btn-next-level').textContent = this.currentLevelIdx < LEVELS.length - 1 ? 'Próxima fase! ➡️' : 'Voltar às fases anteriores ↺';
+        this.showModal('victory-modal');
+      } else if (!this.checkAnyMoveAvailable()) {
+        this.finished = true; audio.playError(); this.showModal('gameover-modal');
+      } else this.updateInstruction('Peça colocada! Escolha uma casa vazia para a próxima jogada.');
+    };
+    PentalfaGame.prototype.hideModals = function () {
+      setHidden(byId('tutorial-modal'), true); setHidden(byId('victory-modal'), true); setHidden(byId('gameover-modal'), true);
+      document.body.style.overflow = '';
+    };
+    PentalfaGame.prototype.showModal = function (id) {
+      this.modalFocus = document.activeElement;
+      setHidden(byId(id), false); document.body.style.overflow = 'hidden';
+      var buttons = byId(id).getElementsByTagName('button'), i;
+      for (i = 0; i < buttons.length; i++) if (buttons[i].style.display !== 'none' && !/(^|\s)hidden(\s|$)/.test(buttons[i].className)) { buttons[i].focus(); break; }
+    };
+    PentalfaGame.prototype.updateTutorial = function () {
+      setHidden(byId('classic-rules-notice'), this.level.id !== 7);
+      byId('tutorial-title').textContent = 'Como jogar: ' + this.level.name;
+      byId('tutorial-objective').textContent = this.level.id === 7 ? 'Coloque 9 peças na estrela. Deixe uma casa vazia.' : 'Coloque ' + this.level.requiredPieces + ' peças em ' + this.level.N + ' casas. Deixe uma casa vazia.';
+      byId('tutorial-movement').textContent = this.level.id === 7 ? 'Escolha uma casa vazia. Salte exatamente uma casa em linha reta e coloque a peça na próxima casa vazia. A casa saltada pode estar vazia ou ocupada. A peça colocada não se move mais.' : 'Escolha uma casa vazia. ' + this.level.ruleTip + ' A peça fica no destino e não se move mais.';
+    };
+    PentalfaGame.prototype.stopTutorialExample = function () {
+      cancelFrame(this.tutorialAnimationFrame); this.tutorialAnimationFrame = null;
+    };
+    PentalfaGame.prototype.renderTutorialExample = function () {
+      this.stopTutorialExample();
+      var svg = byId('tutorial-example'), startIndex = this.level.validMoves[0][0], endIndex = this.level.validMoves[0][1], i, line, node, label;
+      empty(svg);
+      for (i = 0; i < this.level.lines.length; i++) {
+        line = this.createBoardConnection(this.level.lines[i][0], this.level.lines[i][1]);
+        line.setAttribute('stroke', '#aebdd2'); line.setAttribute('stroke-width', 8); svg.appendChild(line);
+      }
+      line = this.createBoardConnection(startIndex, endIndex);
+      line.setAttribute('stroke', '#FFD600'); line.setAttribute('stroke-width', 10); line.setAttribute('stroke-dasharray', '10 6'); svg.appendChild(line);
+      for (i = 0; i < this.level.N; i++) {
+        node = this.level.nodes[i];
+        svg.appendChild(svgElement('circle', { cx: node.x, cy: node.y, r: 22, fill: i === endIndex ? '#ffe69a' : i === startIndex ? '#d8efff' : '#f5f9ff', stroke: '#aebdd2', 'stroke-width': 4 }));
+        if (i === startIndex || i === endIndex) {
+          label = svgElement('text', { x: node.x, y: node.y - 31, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 'bold', fill: '#334155' });
+          label.textContent = i === startIndex ? 'Início' : 'Destino'; svg.appendChild(label);
+        }
+      }
+      var piece = this.createPieceElement({ emoji: '⭐', bg: '#fef08a', border: '#f59e0b' });
+      svg.appendChild(piece); this.tutorialExample = { startIndex: startIndex, endIndex: endIndex, piece: piece };
+      this.positionTutorialPiece(0);
+    };
+    PentalfaGame.prototype.positionTutorialPiece = function (progress) {
+      var example = this.tutorialExample, point = this.movePosition(example.startIndex, example.endIndex, progress);
+      example.piece.setAttribute('transform', 'translate(' + point.x + ',' + point.y + ')');
+    };
+    PentalfaGame.prototype.startTutorialExample = function () {
+      this.stopTutorialExample();
+      if (!this.tutorialOpen || document.hidden) return;
+      if (!this.tutorialExample) this.renderTutorialExample();
+      var self = this, piece = this.tutorialExample.piece, caption = byId('tutorial-example-caption');
+      if (reducedMotion()) {
+        piece.setAttribute('opacity', 1); this.positionTutorialPiece(1);
+        caption.textContent = this.level.id === 7 ? 'Da casa azul, salte uma casa em linha reta até a amarela. A peça fica no destino.' : 'Da casa azul à amarela: a peça fica no destino e não se move mais.'; return;
+      }
+      var started = now(), lastDraw = -100;
+      function animate(time) {
+        self.tutorialAnimationFrame = null;
+        if (!self.tutorialOpen || document.hidden) return;
+        if (time - lastDraw >= 33) {
+          lastDraw = time;
+          var elapsed = (time - started) % 6200;
+          piece.setAttribute('opacity', elapsed < 500 ? 0 : 1);
+          self.positionTutorialPiece(Math.max(0, Math.min((elapsed - 1400) / 2600, 1)));
+          var message = elapsed < 1400 ? '1. Escolha o início vazio (azul).' : elapsed < 4000 ?
+            (self.level.id === 7 ? '2. Salte exatamente uma casa em linha reta até a casa amarela vazia.' : '2. Vá ao destino vazio destacado em amarelo.') :
+            '3. Pronto! A peça fica aqui e não pode mais se mover.';
+          if (caption.textContent !== message) caption.textContent = message;
+        }
+        self.tutorialAnimationFrame = requestFrame(animate);
+      }
+      this.tutorialAnimationFrame = requestFrame(animate);
+    };
+    PentalfaGame.prototype.openTutorial = function () {
+      if (this.isAnimating || this.finished) return;
+      this.updateTutorial(); this.tutorialOpen = true; this.showModal('tutorial-modal');
+      if (!this.tutorialExample) this.renderTutorialExample();
+      this.startTutorialExample();
+    };
+    PentalfaGame.prototype.closeTutorial = function () {
+      this.stopTutorialExample(); this.tutorialOpen = false;
+      setHidden(byId('tutorial-modal'), true); document.body.style.overflow = '';
+      if (this.modalFocus && this.modalFocus.focus) this.modalFocus.focus();
+    };
+    var audio = new SoundEngine();
+    var game;
+    window.onload = function () { game = new PentalfaGame(); game.init(); };
+
+  </script>
+</body>
+</html>

@@ -176,6 +176,7 @@ Campos:
 | `repositorio_privado` | `true` se o repositório é privado: o cartão não mostra "Código-fonte" (a importação usa as credenciais do git de quem importa) |
 | `branch` | branch acompanhada por `importar.py` (padrão: a branch padrão do repositório) |
 | `pasta` | traz só esta pasta do repositório (ex.: `web/www`, quando o site pronto fica numa subpasta) |
+| `inicio` | página do jogo, se não for `index.html` (ex.: `pentalfa.html`): no build, vira também o `index.html`, para `<slug>/` abrir o jogo |
 | `commit` | versão publicada; preenchido por `importar.py` |
 | `tipo` | `estatico` (HTML/CSS/JS), `flask` ou `npm` (projeto com build: Vite, React...) |
 | `npm` | só para `tipo: npm`: `saida` (pasta gerada pelo build, padrão `dist`) e `script` (padrão `build`) |
@@ -313,6 +314,9 @@ para `<slug>/`) só funcionam no servidor; abra os projetos por
 | [Visualizador de Partidas de Xadrez](https://github.com/pedromews/chess-viewer) | pedromews | 2026/2 | estático |
 | [LoboClock](https://github.com/jfhmunhoz/loboclock-web) (versão web do app Android de Matheus dos Anjos) | João Francisco Hirtenkauf Munhoz | 2026/2 | estático |
 | [Tabuleiro Livre](https://github.com/nikname22/tabuleiro-livre) | Nikolas Cunha Chemale | 2026/2 | npm (Vite + React) |
+| [Pulo dos Sapos (Frog Hop)](https://github.com/AntonioSarti/frog_hop) | Antonio Sarti | 2026/2 | estático |
+| [Pentalfa Mágico](https://github.com/AntonioSarti/pentalfa) | Antonio Sarti | 2026/2 | estático |
+| [Pentalfa Kids](https://github.com/EduHDuarte/pentalfa-kids) (só a pasta `game/dist`, o jogo pronto) | Eduardo Aurélio Halmenschlager Duarte | 2026/2 | estático |
 
 ## Créditos
 

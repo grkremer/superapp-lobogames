@@ -11,7 +11,9 @@ em "nao_publicar". Se o projeto foi exportado para rodar na raiz de um site
 (caminhos como "/_expo/..."), "caminhos_da_raiz" lista esses prefixos, e a
 cópia em dist/ passa a usá-los relativos à pasta do projeto. Se existir
 tools/remendos/<slug>.py, as trocas de texto dele são aplicadas à cópia (para
-corrigir um build sem código-fonte, por exemplo). Projetos "flask" passam a rodar no navegador:
+corrigir um build sem código-fonte, por exemplo). Se a página do jogo não se
+chama index.html, "inicio" diz qual é, e ela é copiada como index.html (o
+endereço <slug>/ abre o jogo). Projetos "flask" passam a rodar no navegador:
   - um venv em .cache/ com os requisitos do projeto pré-renderiza a página e as
     rotas GET listadas em "rotas_estaticas" (tools/flask_pyodide/prerender.py);
   - o código Python vai em lobohub/app.zip, e os pacotes puros (Flask, Werkzeug,
@@ -401,6 +403,9 @@ def main():
             construir_npm(pr, fonte, saida)
         else:
             raise SystemExit(f"tipo desconhecido: {pr['tipo']}")
+        if pr.get("inicio") and not (saida / "index.html").exists():
+            shutil.copy2(saida / pr["inicio"], saida / "index.html")
+            print(f"  {pr['inicio']} copiado como index.html")
         if remendos := remendar(pr["slug"], saida):
             print(f"  {remendos} trocas de tools/remendos/{pr['slug']}.py")
         print(f"  instalável: manifest e ícones em lobohub/, tags em {instalavel(pr, saida)} páginas")

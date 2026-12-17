@@ -233,6 +233,71 @@
         "saida": "dist"
       },
       "commit": "504ab6e162f17d65f1ed43f331d31430b71d0642"
+    },
+    {
+      "slug": "frog-hop",
+      "titulo": "Pulo dos Sapos (Frog Hop)",
+      "nome_curto": "Sapos",
+      "descricao": "O desafio clássico dos sapos na lagoa: os verdes só andam para a direita, os vermelhos só para a esquerda, deslizando para a pedra vazia ou pulando por cima de um sapo. Troque os dois grupos de lado em cinco fases, de um a cinco sapos de cada cor, com demonstração animada de como jogar.",
+      "autores": [
+        "Antonio Sarti"
+      ],
+      "semestre": "2026/2",
+      "tags": [
+        "quebra-cabeça",
+        "5 fases",
+        "1 jogador"
+      ],
+      "logo": "assets/projetos/frog-hop.svg",
+      "repositorio": "https://github.com/AntonioSarti/frog_hop",
+      "tipo": "estatico",
+      "nao_publicar": [
+        "README.md"
+      ],
+      "commit": "db297b42b901634ae1a9d461981e36bc23af64d8"
+    },
+    {
+      "slug": "pentalfa",
+      "titulo": "Pentalfa Mágico",
+      "nome_curto": "Pentalfa",
+      "descricao": "Jogo educativo baseado no Pentalfa: coloque os bichinhos numa casa vazia e leve cada um por uma linha até a casa vizinha, até sobrar só uma casa livre. Oito níveis de formas geométricas, da linha e do triângulo até o pentalfa clássico, com dicas a cada jogada.",
+      "autores": [
+        "Antonio Sarti"
+      ],
+      "semestre": "2026/2",
+      "tags": [
+        "quebra-cabeça",
+        "8 níveis",
+        "formas geométricas"
+      ],
+      "logo": "assets/projetos/pentalfa.svg",
+      "repositorio": "https://github.com/AntonioSarti/pentalfa",
+      "tipo": "estatico",
+      "nao_publicar": [
+        "README.md"
+      ],
+      "commit": "88a1f49dcd4974775666a27b90fcf6ecbd7aafd6"
+    },
+    {
+      "slug": "pentalfa-kids",
+      "titulo": "Pentalfa Kids",
+      "nome_curto": "Pentalfa Kids",
+      "descricao": "O quebra-cabeça do Pentalfa para crianças de 4 a 6 anos que ainda não leem: nada de texto na tela, só figuras, movimento e som. Joaninhas no jardim ou sapos no rio, em oito níveis da linha ao pentalfa, com dica, desfazer e recomeçar. Feito para tablet, em pé ou deitado.",
+      "autores": [
+        "Eduardo Aurélio Halmenschlager Duarte"
+      ],
+      "semestre": "2026/2",
+      "tags": [
+        "quebra-cabeça",
+        "4 a 6 anos",
+        "tablet"
+      ],
+      "logo": "assets/projetos/pentalfa-kids.svg",
+      "repositorio": "https://github.com/EduHDuarte/pentalfa-kids",
+      "pasta": "game/dist",
+      "inicio": "pentalfa.html",
+      "tipo": "estatico",
+      "commit": "f9da63b49e117b032fd7576616f81c7d507d7781"
     }
   ]
 }
