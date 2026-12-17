@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>LoBo e a Garra</title>
+<meta name="description" content="Jogo 3D de quebra-cabeça com o mascote do LoBoGames e sua garra robótica.">
+<meta name="theme-color" content="#8fa6b4">
+<link rel="stylesheet" href="css/jogo.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<canvas id="tela" aria-label="Jogo"></canvas>
+
+<div class="hud">
+  <p class="fase"></p>
+</div>
+<div id="mira" aria-hidden="true"></div>
+<p id="mensagem" role="status"></p>
+<button id="aviso" type="button">Clique para jogar<small>O mouse controla a visão · Esc solta o mouse</small></button>
+<p id="fps" hidden></p>
+<div id="fim" hidden><h2></h2><p></p><button type="button"></button></div>
+
+<div id="joystick" aria-hidden="true"><div id="pino"></div></div>
+<div class="botoes">
+  <button id="btn-garra" type="button" aria-label="Garra (segure)">✊</button>
+  <button id="btn-pulo" type="button" aria-label="Pular">●</button>
+</div>
+</body>
+</html>

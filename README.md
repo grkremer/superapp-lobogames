@@ -42,6 +42,7 @@ superapp-lobogames/
 │   ├── tabuleiro-manual/
 │   ├── sistema-suico/
 │   ├── relogio-xadrez/       entregue sem repositório; guardado só aqui
+│   ├── lobo-e-a-garra/       jogo 3D sem repositório público; cópia do repo local
 │   └── lobogames-classic/    só a pasta web/www do repositório do app
 ├── tools/
 │   ├── importar.py           traz/atualiza projetos do GitHub para projetos/
@@ -317,6 +318,7 @@ para `<slug>/`) só funcionam no servidor; abra os projetos por
 | [Pulo dos Sapos (Frog Hop)](https://github.com/AntonioSarti/frog_hop) | Antonio Sarti | 2026/2 | estático |
 | [Pentalfa Mágico](https://github.com/AntonioSarti/pentalfa) | Antonio Sarti | 2026/2 | estático |
 | [Pentalfa Kids](https://github.com/EduHDuarte/pentalfa-kids) (só a pasta `game/dist`, o jogo pronto) | Eduardo Aurélio Halmenschlager Duarte | 2026/2 | estático |
+| LoBo e a Garra (jogo 3D; sem repositório público, cópia do repositório local) | Gustavo Kremer | 2026/2 | estático |
 
 ## Créditos
 
