@@ -303,7 +303,7 @@
       "slug": "lobo-e-a-garra",
       "titulo": "LoBo e a Garra",
       "nome_curto": "LoBo Garra",
-      "descricao": "Jogo 3D de quebra-cabeça com o mascote do LoBoGames e seu braço robótico: a garra estica, puxa caixas, vira corda para balançar e aperta botões. Quatro salas de um laboratório para descobrir testando, sem nenhuma dica. Roda no navegador, também no celular.",
+      "descricao": "Jogo 3D de quebra-cabeça com o mascote do LoBoGames e seu braço robótico: a garra estica, puxa caixas, vira corda para balançar e aperta botões. Nove salas de um laboratório para descobrir testando, sem nenhuma dica. Roda no navegador, também no celular.",
       "autores": [
         "Gustavo Kremer"
       ],
@@ -314,7 +314,7 @@
         "1 jogador"
       ],
       "logo": "assets/projetos/lobo-e-a-garra.svg",
-      "origem": "Desenvolvido por Gustavo Kremer (doutorando no INF/UFRGS); ainda sem repositório público. Cópia do commit 81dd228 do repositório local lobogames-garra.",
+      "origem": "Desenvolvido por Gustavo Kremer (doutorando no INF/UFRGS); ainda sem repositório público. Cópia do commit 8a8b7a0 do repositório local lobogames-garra.",
       "tipo": "estatico"
     }
   ]

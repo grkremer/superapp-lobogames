@@ -9,7 +9,7 @@
 // aceso ou apagado), as lâmpadas e os botões.
 import * as THREE from "../vendor/three.module.min.js";
 import { mergeGeometries } from "../vendor/addons/utils/BufferGeometryUtils.js";
-import { Corpo } from "./mundo.js";
+import { botaoParede } from "./mecanismos.js";
 import { sons } from "./sons.js";
 
 const PORTA_W = 1.4, PORTA_H = 0.8; // tamanho de uma porta lógica desenhada no painel (m)
@@ -147,40 +147,13 @@ function lampada(sala, no, parede, u, v, r) {
 }
 
 const TAMPA_DESLIGADA = new THREE.Color(0x8a1f14), TAMPA_LIGADA = new THREE.Color(0x3dff7a).multiplyScalar(1.6);
-let geoBase = null, geoTampa = null;
-/**
- * Botão de parede: chapa de aço e uma tampa que brilha (vermelha desligado,
- * verde ligado). Corpo do tipo "botao": a garra, ao acertar, chama acionar().
- */
+/** Botão de parede ligado a uma entrada do circuito: cada acerto da garra inverte o sinal (vermelho 0, verde 1). */
 function botao(sala, no, parede, u, v) {
-  geoBase ??= new THREE.BoxGeometry(0.46, 0.46, 0.06);
-  geoTampa ??= new THREE.CylinderGeometry(0.15, 0.17, 0.12, 20).rotateX(Math.PI / 2);
-  const mat = new THREE.MeshBasicMaterial({ color: TAMPA_DESLIGADA });
-  no.materiais.push([mat, TAMPA_DESLIGADA, TAMPA_LIGADA]);
-  const grupo = new THREE.Group();
-  const base = new THREE.Mesh(geoBase, sala.materiais.acoClaro);
-  const tampa = new THREE.Mesh(geoTampa, mat);
-  base.position.z = -0.12;
-  tampa.position.z = -0.03;
-  grupo.add(base, tampa);
-  grupo.rotation.y = parede.rot;
-  const pos = parede.ponto(u, v, 0.15);
-  grupo.position.copy(pos);
-  sala.add(grupo);
-  const tam = Math.abs(parede.ao.x) > 0.5 ? [0.46, 0.46, 0.3] : [0.3, 0.46, 0.46];
-  const corpo = sala.corpo(new Corpo({ pos: pos.toArray(), tam, tipo: "botao", malha: grupo }));
-  for (const m of [base, tampa]) { m.userData.corpo = corpo; sala.miravel(m); }
-  let afundado = 0;
-  corpo.acionar = () => {
-    no.valor = !no.valor;
-    afundado = 1;
-    sons.botao(no.valor);
-  };
-  corpo.animar = (dt) => {
-    if (afundado <= 0) return;
-    afundado = Math.max(0, afundado - dt * 5);
-    tampa.position.z = -0.03 - 0.06 * Math.sin(afundado * Math.PI);
-  };
+  const corpo = botaoParede(sala, parede, u, v, {
+    cor: TAMPA_DESLIGADA,
+    aoAcionar: () => { no.valor = !no.valor; sons.botao(no.valor); },
+  });
+  no.materiais.push([corpo.tampa, TAMPA_DESLIGADA, TAMPA_LIGADA]);
   return corpo;
 }
 
@@ -253,7 +226,6 @@ export function salaDosCircuitos(sala) {
   let resolvido = false;
   circuito.atualizar();
   return {
-    titulo: "Sala 4",
     inicio: [0, 7],
     angulo: Math.PI,
     atualizar(dt) {

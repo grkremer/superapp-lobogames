@@ -642,10 +642,11 @@ export function criarGarra(cena, mundo, jogador) {
             }
             break;
           }
-          // puxa para um ponto um pouco acima da âncora: o mascote passa por
-          // cima de bordas no caminho e fica pendurado por cima dela
+          // puxa para o ponto acertado, mas com os pés um pouco acima do topo
+          // da âncora: o mascote passa por cima de bordas no caminho e fica
+          // pendurado por cima dela (soltando, cai em cima, sem raspar na face)
           tmp.subVectors(ponta, corpoJ.pos);
-          tmp.y += corpoJ.meia.y + 0.25;
+          tmp.y = alvo.pos.y + alvo.meia.y + corpoJ.meia.y + 0.25 - corpoJ.pos.y;
           const dist = tmp.length();
           jogador.gancho = dist > 0.6 ? puxao.copy(tmp).multiplyScalar(VEL_GANCHO / dist) : puxao.set(0, 0, 0);
           break;

@@ -1,25 +1,44 @@
 // As fases. Cada uma é uma sala: tamanho, onde fica a porta de saída (x na
 // parede da frente) e uma função que recebe a sala vazia e monta o que tem
-// dentro (posições locais, relativas ao centro da sala), devolvendo título,
-// ponto de partida e, se precisar, uma função chamada a cada quadro.
+// dentro (posições locais, relativas ao centro da sala), devolvendo ponto de
+// partida e, se precisar, uma função chamada a cada quadro. O título ("Sala
+// N") vem da posição na lista.
 // Pegar a engrenagem de uma sala abre a porta para a próxima. Nada de
 // objetivos escritos nem dicas: o jogador descobre cada sala testando.
 //
-//   1. A sala das caixas: empurrar uma caixa até a plataforma e subir nela.
+//   1. As caixas: puxar uma caixa até a plataforma alta e subir nela.
 //   2. O fosso: uma âncora no teto e um buraco largo demais para pular; a
 //      garra vira corda e o mascote atravessa balançando.
-//   3. O tabuleiro: o rei e a dama brancos estão trocados; só eles se movem.
-//   4. Os circuitos: acender a saída de um circuito lógico (js/circuitos.js).
+//   3. O tabuleiro: a posição inicial do xadrez com duas peças caídas fora
+//      do tabuleiro; cada uma volta para a casa vazia dela.
+//   4. As placas: três placas de pressão abrem a grade da engrenagem, mas só
+//      com peso nas três ao mesmo tempo (duas caixas estão no alto).
+//   5. A escalada: âncoras na beira de plataformas cada vez mais altas; a
+//      garra puxa o mascote até elas.
+//   6. Os circuitos: acender a saída de um circuito lógico (js/circuitos.js).
+//   7. A plataforma: um botão faz a plataforma atravessar o fosso; do outro
+//      lado, a engrenagem está alta e é preciso levar a caixa junto.
+//   8. O laser: dois espelhos levam o feixe até o receptor (js/laser.js).
+//   9. A memória: repetir nos botões a sequência de cores (js/memoria.js).
 import * as THREE from "../vendor/three.module.min.js";
 import { mergeGeometries, mergeVertices } from "../vendor/addons/utils/BufferGeometryUtils.js";
 import { texturaTabuleiro } from "./texturas.js";
 import { salaDosCircuitos } from "./circuitos.js";
+import { salaDoLaser } from "./laser.js";
+import { salaDaMemoria } from "./memoria.js";
+import { botaoParede, placaDePressao, grade, plataformaMovel, trilha, CIANO_ACESO, CIANO_APAGADO } from "./mecanismos.js";
+import { sons } from "./sons.js";
 
 export const FASES = [
   { montar: salaDasCaixas, larg: 16, prof: 16, saida: 0 },
   { montar: salaDoFosso, larg: 14, prof: 20, alt: 8, fosso: [-3.5, 3.5], saida: 0 },
   { montar: tabuleiro, larg: 20, prof: 20, saida: 0 },
+  { montar: salaDasPlacas, larg: 16, prof: 16, saida: 5 },
+  { montar: salaDaEscalada, larg: 14, prof: 16, alt: 11.5, saida: 4, janela: false },
   { montar: salaDosCircuitos, larg: 16, prof: 16, saida: 5, janela: false },
+  { montar: salaDaPlataforma, larg: 14, prof: 22, alt: 6, fosso: [-5, 5], saida: 3 },
+  { montar: salaDoLaser, larg: 16, prof: 16, saida: 0 },
+  { montar: salaDaMemoria, larg: 14, prof: 14, saida: 5, janela: false },
 ];
 
 // ---------------------------------------------------------------------------
@@ -35,7 +54,6 @@ function salaDasCaixas(sala) {
   sala.caixa([-5.5, 0.6 + 0.35, -4], 0.7);
   sala.engrenagem([5.5, 2.4, -6]);
   return {
-    titulo: "Sala 1",
     inicio: [0, 4],
     angulo: Math.PI,
   };
@@ -55,9 +73,92 @@ function salaDoFosso(sala) {
   sala.bloco([0, 0.5, 4.5], [6, 1, 2]);
   sala.engrenagem([0, 1.2, -6.5]);
   return {
-    titulo: "Sala 2",
     inicio: [0, 8.5],
     angulo: Math.PI,
+  };
+}
+
+// ---------------------------------------------------------------------------
+function salaDasPlacas(sala) {
+  // a engrenagem numa grade, na frente da parede do fundo; três placas no meio da sala
+  const g = grade(sala, 0, -5);
+  const eng = sala.engrenagem([0, 1.3, -5]);
+  const placas = [-4.5, 0, 4.5].map((x) => placaDePressao(sala, x, -0.5));
+  // trilhas de luz no chão, de cada placa até a grade (acendem com a placa)
+  const trilhas = [
+    trilha(sala, [[-4.5, -1.3], [-4.5, -2.6], [-0.7, -2.6], [-0.7, -3.85]]),
+    trilha(sala, [[0, -1.3], [0, -3.85]]),
+    trilha(sala, [[4.5, -1.3], [4.5, -2.6], [0.7, -2.6], [0.7, -3.85]]),
+  ];
+  // três caixas: uma no chão, duas no alto (mais alto que o pulo: a garra as puxa)
+  sala.caixa([-4, undefined, 4.5], 1.0);
+  // (na beirada: a linha do ombro do mascote até elas não esbarra na quina)
+  sala.bloco([-6.5, 1.1, -3], [3, 2.2, 3]);
+  sala.caixa([-5.4, 2.2 + 0.35, -3], 0.7);
+  sala.bloco([6.5, 1.2, 3], [3, 2.4, 3]);
+  sala.caixa([5.4, 2.4 + 0.35, 3], 0.7);
+  return {
+    inicio: [0, 6.5],
+    angulo: Math.PI,
+    atualizar(dt) {
+      placas.forEach((p, i) => { p.atualizar(dt); trilhas[i].color.copy(p.apertada ? CIANO_ACESO : CIANO_APAGADO); });
+      // a grade só fica aberta com peso nas três (depois de pegar a engrenagem, tanto faz)
+      if (eng.pego || placas.every((p) => p.apertada)) g.abrir(); else g.fechar();
+      g.atualizar(dt);
+    },
+    placas,
+  };
+}
+
+// ---------------------------------------------------------------------------
+function salaDaEscalada(sala) {
+  // três plataformas cada vez mais altas (3,5 m, 6,5 m e 9 m), cada uma com
+  // uma âncora de metal na beirada: a garra puxa o mascote até ela
+  sala.bloco([-4.5, 1.75, -1.5], [5, 3.5, 4]);           // x -7..-2, z -3,5..0,5
+  sala.caixa([-4.5, 3.5 + 0.35, 0.5 - 0.35], 0.7, "ancora"); // na beira de cá (+z)
+  sala.bloco([4.5, 3.25, -3], [5, 6.5, 4]);              // x 2..7, z -5..-1
+  sala.caixa([2 + 0.35, 6.5 + 0.35, -3], 0.7, "ancora");     // na beira de quem vem da primeira (-x)
+  sala.bloco([-4.5, 4.5, -6.5], [5, 9, 3]);              // x -7..-2, z -8..-5
+  sala.caixa([-2 - 0.35, 9 + 0.35, -6.5], 0.7, "ancora");    // na beira de quem vem da segunda (+x)
+  sala.engrenagem([-5.2, 10.2, -6.6]);
+  return {
+    inicio: [0, 6],
+    angulo: Math.PI,
+  };
+}
+
+// ---------------------------------------------------------------------------
+function salaDaPlataforma(sala) {
+  // fosso de 10 m (z -5..5); a plataforma (topo rente ao piso) vai e volta
+  // sobre ele enquanto o botão da parede estiver verde
+  const plataforma = plataformaMovel(sala, { tam: [3, 0.4, 3], de: [0, -0.2, 3.4], ate: [0, -0.2, -3.4], vel: 1.8, pausa: 1.2 });
+  const DESLIGADO = new THREE.Color(0x8a1f14), LIGADO = new THREE.Color(0x3dff7a).multiplyScalar(1.6);
+  const botao = botaoParede(sala, sala.paredes.direita, 6.3, 2.2, {
+    cor: DESLIGADO,
+    aoAcionar: (b) => {
+      plataforma.ligada = !plataforma.ligada;
+      b.tampa.color.copy(plataforma.ligada ? LIGADO : DESLIGADO);
+      sons.botao(plataforma.ligada);
+    },
+  });
+  // do lado de lá, a engrenagem em cima de um bloco de 1,7 m (só com uma caixa de degrau)
+  sala.bloco([-4, 0.85, -8.5], [6, 1.7, 5]);
+  sala.engrenagem([-4.5, 2.6, -9]);
+  // a caixa, do lado de cá; se cair no fosso, volta para o lugar
+  const ORIGEM = [-4, 0.5, 8.5];
+  const caixa = sala.caixa([ORIGEM[0], undefined, ORIGEM[2]], 1.0);
+  return {
+    inicio: [1.5, 8.5],
+    angulo: Math.PI,
+    atualizar(dt) {
+      botao.animar(dt);
+      plataforma.atualizar(dt);
+      if (caixa.pos.y < -6 && !caixa.segurado && !caixa.puxada) {
+        caixa.pos.set(ORIGEM[0], ORIGEM[1] + 2, sala.mundoZ(ORIGEM[2]));
+        caixa.vel.set(0, 0, 0);
+      }
+    },
+    plataforma, botao,
   };
 }
 
@@ -160,39 +261,38 @@ function tabuleiro(sala) {
   };
 
   const fileira = ["torre", "cavalo", "bispo", "dama", "rei", "bispo", "cavalo", "torre"];
-  // o mistério: rei e dama brancos trocados (a dama fica na casa da sua cor, d1)
-  const brancas = [...fileira];
-  [brancas[3], brancas[4]] = [brancas[4], brancas[3]];
   const casasOcupadas = new Set();
   const moveis = [];
 
-  function colocar(tipo, cor, coluna, linha, alvo = null) {
-    const [x, z] = centro(coluna, linha);
+  /** Peça na casa (coluna, linha); com "chao" = [x, z], fica caída no chão fora do tabuleiro e se move. */
+  function colocar(tipo, cor, coluna, linha, chao = null) {
     const h = ALTURA[tipo], r = RAIO[tipo] * 0.8;
     const malha = malhaDaPeca(tipo, mats[cor], geos);
     for (const m of malha.children) m.position.y -= h / 2; // origem no centro do corpo
     malha.rotation.y = cor === "branca" ? Math.PI : 0;      // cavalos olhando para o adversário
-    const pos = [x, ALTURA_TAB + h / 2, z];
-    const corpo = sala.objeto(malha, pos, [r * 2, h, r * 2], alvo ? "caixa" : "fixo");
-    if (alvo) {
-      corpo.alvo = alvo;
+    const [x, z] = chao ?? centro(coluna, linha);
+    const pos = [x, (chao ? 0 : ALTURA_TAB) + h / 2, z];
+    const corpo = sala.objeto(malha, pos, [r * 2, h, r * 2], chao ? "caixa" : "fixo");
+    if (chao) {
+      corpo.alvo = { coluna, linha };
       corpo.nome = tipo;
       moveis.push(corpo);
-    } else casasOcupadas.add(`${coluna},${linha}`);
-    if (!alvo) sala.sombraPara(corpo, RAIO[tipo] * 1.1);
+    } else {
+      casasOcupadas.add(`${coluna},${linha}`);
+      sala.sombraPara(corpo, RAIO[tipo] * 1.1);
+    }
     return corpo;
   }
 
+  // A posição inicial, com duas peças fora do lugar: o cavalo branco de g1
+  // caiu na frente do tabuleiro, do lado de quem entra, e o peão preto de d7
+  // foi parar no chão do outro lado. As duas casas vazias ficam à vista.
+  const FORA = { "cavalo,branca,6,1": [3.2, 7.6], "peao,preta,3,7": [-3.6, -7.4] };
   for (let c = 0; c < 8; c++) {
-    colocar("peao", "branca", c, 2);
-    colocar("peao", "preta", c, 7);
-    colocar(fileira[c], "preta", c, 8);
-    if (c === 3 || c === 4) continue;
-    colocar(brancas[c], "branca", c, 1);
+    for (const [tipo, cor, linha] of [["peao", "branca", 2], ["peao", "preta", 7], [fileira[c], "branca", 1], [fileira[c], "preta", 8]]) {
+      colocar(tipo, cor, c, linha, FORA[`${tipo},${cor},${c},${linha}`] ?? null);
+    }
   }
-  // as duas peças trocadas: só elas se movem
-  colocar("rei", "branca", 3, 1, { coluna: 4, linha: 1 });   // rei em d1, devia estar em e1
-  colocar("dama", "branca", 4, 1, { coluna: 3, linha: 1 });  // dama em e1, devia estar em d1
 
   // Ao soltar uma peça móvel sobre o tabuleiro, ela escorrega para o centro
   // da casa livre mais próxima.
@@ -221,7 +321,6 @@ function tabuleiro(sala) {
 
   let resolvido = false;
   return {
-    titulo: "Sala 3",
     inicio: [0, 9],
     angulo: Math.PI,
     atualizar() {
@@ -231,7 +330,8 @@ function tabuleiro(sala) {
         return !p.segurado && !p.puxada && p.noChao && Math.hypot(p.pos.x - x, sala.localZ(p.pos.z) - z) < 0.25;
       });
       if (certo) {
-        resolvido = true; // rei em e1, dama em d1: a engrenagem aparece no centro do tabuleiro
+        resolvido = true; // as duas peças de volta: a engrenagem aparece no centro do tabuleiro
+        sons.acerto();
         sala.engrenagem([0, 1.3, 0]);
       }
     },

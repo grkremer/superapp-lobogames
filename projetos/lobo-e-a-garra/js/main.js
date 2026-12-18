@@ -52,6 +52,7 @@ function carregarFase(i, z0, entrada) {
   const def = FASES[i];
   const sala = mundo.criarSala({ z0, larg: def.larg, prof: def.prof, alt: def.alt, fosso: def.fosso, portaTras: entrada.x, portaFrente: def.saida, janela: def.janela !== false });
   const fase = def.montar(sala);
+  fase.titulo = `Sala ${i + 1}`;
   const saida = mundo.criarPorta(def.saida, z0 - def.prof / 2 - VAO / 2);
   mundo.prepararMateriais(sala.objetos); // reflexos e filtragem conforme a qualidade
   return { i, def, sala, fase, entrada, saida, z0 };

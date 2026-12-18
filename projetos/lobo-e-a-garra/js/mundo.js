@@ -479,6 +479,11 @@ export function criarMundo(cena, { renderer = null, qualidade = { sombras: false
       polido, brilho, materiais: { aco, acoClaro },
       /** Do mundo para a sala (só o z muda). */
       localZ: (z) => z - z0,
+      /** Da sala para o mundo. */
+      mundoZ: (z) => z + z0,
+      /** Todos os corpos do mundo (o jogador, as caixas de qualquer sala) e o movimento com colisão. */
+      corposDoMundo: corpos,
+      mover,
       descarregar: r.descarregar,
       objetos: r.objetos,
     };

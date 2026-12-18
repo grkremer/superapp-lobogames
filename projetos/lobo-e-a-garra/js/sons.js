@@ -162,6 +162,23 @@ export const sons = {
     if (!pronto()) return;
     [523, 659, 784, 1047].forEach((f, i) => tom({ tipo: "triangle", f0: f, dur: 0.18, vol: 0.09, atraso: i * 0.09 }));
   },
+  /** Nota de uma das cores da sala da memória (0..3). */
+  nota(i) {
+    if (!pronto()) return;
+    tom({ tipo: "triangle", f0: [392, 523, 659, 784][i] ?? 440, dur: 0.32, vol: 0.1 });
+  },
+  /** Errou: zumbido grave descendo. */
+  erro() {
+    if (!pronto()) return;
+    tom({ tipo: "sawtooth", f0: 160, f1: 90, dur: 0.35, vol: 0.06 });
+    chiado({ f0: 300, dur: 0.2, vol: 0.12, q: 1, filtro: "lowpass" });
+  },
+  /** Placa de pressão afundando (ou subindo). */
+  placa(apertou) {
+    if (!pronto()) return;
+    tom({ f0: apertou ? 140 : 110, f1: apertou ? 90 : 160, dur: 0.12, vol: 0.12 });
+    chiado({ f0: 1200, dur: 0.04, vol: 0.18, q: 2 });
+  },
   /** Pulo: "bop" curto e baixinho. */
   pulo() {
     if (!pronto()) return;
